@@ -19,6 +19,14 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
 });
+type ValueFilterMode = "over" | "under" | "between";
+type ValueFilterBoundary = "threshold" | "minimum" | "maximum";
+
+const valueFilterMode = ref<ValueFilterMode>("between");
+const valueFilterThreshold = ref(0);
+const valueFilterMinimum = ref(0);
+const valueFilterMaximum = ref(0);
+const valueFilterTouched = ref(false);
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   day: "2-digit",
   month: "2-digit",
@@ -36,6 +44,8 @@ const formatDate = (date: string) => {
   const parsed = new Date(date);
   return Number.isNaN(parsed.getTime()) ? "—" : dateFormatter.format(parsed);
 };
+const signedAmount = (entry: LaunchEntry) =>
+  (entry.direction === "LOSS" ? -1 : 1) * Math.abs(entry.amount);
 const formatRecordAmount = (entry: LaunchEntry) => {
   const sign = entry.direction === "LOSS" ? "−" : "";
   return `${sign}${formatCurrency(Math.abs(entry.amount))}`;
@@ -83,6 +93,58 @@ const recordTypeOptions = [
   { label: "Manuais", value: "MANUAL" },
   { label: "Notas fiscais", value: "INVOICE" },
 ] as const;
+const amountRange = computed(() =>
+  props.entries.reduce(
+    (range, entry) => {
+      const amount = signedAmount(entry);
+      return {
+        minimum: Math.min(range.minimum, amount),
+        maximum: Math.max(range.maximum, amount),
+      };
+    },
+    { minimum: Number.POSITIVE_INFINITY, maximum: Number.NEGATIVE_INFINITY },
+  ),
+);
+const amountRangeBounds = computed(() =>
+  props.entries.length
+    ? amountRange.value
+    : { minimum: 0, maximum: 0 },
+);
+const amountSliderDisabled = computed(
+  () =>
+    props.pending ||
+    !props.entries.length ||
+    amountRangeBounds.value.minimum === amountRangeBounds.value.maximum,
+);
+const clampAmount = (value: number) =>
+  Math.min(
+    amountRangeBounds.value.maximum,
+    Math.max(amountRangeBounds.value.minimum, value),
+  );
+const updateAmountFilter = (boundary: ValueFilterBoundary, event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const value = input.valueAsNumber;
+  if (!Number.isFinite(value)) {
+    const currentValue =
+      boundary === "threshold"
+        ? valueFilterThreshold.value
+        : boundary === "minimum"
+          ? valueFilterMinimum.value
+          : valueFilterMaximum.value;
+    input.value = String(currentValue);
+    return;
+  }
+
+  valueFilterTouched.value = true;
+  const clampedValue = clampAmount(value);
+  if (boundary === "threshold") {
+    valueFilterThreshold.value = clampedValue;
+  } else if (boundary === "minimum") {
+    valueFilterMinimum.value = Math.min(clampedValue, valueFilterMaximum.value);
+  } else {
+    valueFilterMaximum.value = Math.max(clampedValue, valueFilterMinimum.value);
+  }
+};
 const downloadInvoice = async (entry: LaunchEntry) => {
   downloadingEntryId.value = entry.id;
   downloadError.value = "";
@@ -113,6 +175,15 @@ const filteredEntries = computed(() => {
   const term = search.value.trim().toLowerCase();
   return props.entries.filter((entry) => {
     if (recordType.value !== "ALL" && entry.type !== recordType.value) return false;
+    const amount = signedAmount(entry);
+    if (valueFilterMode.value === "over" && amount <= valueFilterThreshold.value) return false;
+    if (valueFilterMode.value === "under" && amount >= valueFilterThreshold.value) return false;
+    if (
+      valueFilterMode.value === "between" &&
+      (amount < valueFilterMinimum.value || amount > valueFilterMaximum.value)
+    ) {
+      return false;
+    }
 
     if (period.value) {
       const entryDate = new Date(entry.date);
@@ -137,7 +208,12 @@ const filteredEntries = computed(() => {
 });
 const hasNoFilteredEntries = computed(
   () =>
-    (search.value.trim().length > 0 || period.value !== null || recordType.value !== "ALL") &&
+    (search.value.trim().length > 0 ||
+      period.value !== null ||
+      recordType.value !== "ALL" ||
+      valueFilterMode.value !== "between" ||
+      valueFilterMinimum.value !== amountRangeBounds.value.minimum ||
+      valueFilterMaximum.value !== amountRangeBounds.value.maximum) &&
     props.entries.length > 0 &&
     filteredEntries.value.length === 0,
 );
@@ -147,11 +223,7 @@ const paginatedEntries = computed(() => {
   return filteredEntries.value.slice(start, start + pageSize);
 });
 const totalNetAmount = computed(() =>
-  filteredEntries.value.reduce(
-    (total, entry) =>
-      total + (entry.direction === "LOSS" ? -1 : 1) * Math.abs(entry.amount),
-    0,
-  ),
+  filteredEntries.value.reduce((total, entry) => total + signedAmount(entry), 0),
 );
 const totalTaxes = computed(() =>
   filteredEntries.value.reduce((total, entry) => total + (entry.taxesTotal ?? 0), 0),
@@ -160,6 +232,30 @@ const totalTaxes = computed(() =>
 watch(search, () => (currentPage.value = 1));
 watch(period, () => (currentPage.value = 1));
 watch(recordType, () => (currentPage.value = 1));
+watch(
+  amountRangeBounds,
+  ({ minimum, maximum }) => {
+    if (!props.entries.length) return;
+    if (!valueFilterTouched.value) {
+      valueFilterThreshold.value = minimum;
+      valueFilterMinimum.value = minimum;
+      valueFilterMaximum.value = maximum;
+      return;
+    }
+
+    valueFilterThreshold.value = clampAmount(valueFilterThreshold.value);
+    valueFilterMinimum.value = clampAmount(valueFilterMinimum.value);
+    valueFilterMaximum.value = clampAmount(valueFilterMaximum.value);
+    if (valueFilterMinimum.value > valueFilterMaximum.value) {
+      valueFilterMinimum.value = valueFilterMaximum.value;
+    }
+  },
+  { immediate: true },
+);
+watch(
+  [valueFilterMode, valueFilterThreshold, valueFilterMinimum, valueFilterMaximum],
+  () => (currentPage.value = 1),
+);
 watch(filteredEntries, () => {
   if (currentPage.value > totalPages.value) currentPage.value = totalPages.value;
 });
@@ -217,6 +313,102 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
           >
             {{ option.label }}
           </button>
+        </div>
+      </fieldset>
+      <fieldset class="amount-filter" :disabled="pending || !props.entries.length">
+        <legend>Valor</legend>
+        <div class="amount-filter__header">
+          <label class="amount-filter__mode">
+            <span>Modo</span>
+            <select
+              v-model="valueFilterMode"
+              class="amount-filter__mode-select"
+              @change="valueFilterTouched = true"
+            >
+              <option value="over">Acima de</option>
+              <option value="under">Abaixo de</option>
+              <option value="between">Entre</option>
+            </select>
+          </label>
+          <small class="amount-filter__range">
+            {{ formatCurrency(amountRangeBounds.minimum) }}
+            a
+            {{ formatCurrency(amountRangeBounds.maximum) }}
+          </small>
+        </div>
+
+        <div class="amount-filter__values">
+          <template v-if="valueFilterMode === 'between'">
+            <div class="amount-filter__value">
+              <span>Mínimo</span>
+              <input
+                type="range"
+                :min="amountRangeBounds.minimum"
+                :max="valueFilterMaximum"
+                step="0.01"
+                :value="valueFilterMinimum"
+                aria-label="Ajustar valor mínimo"
+                :disabled="amountSliderDisabled"
+                @input="updateAmountFilter('minimum', $event)"
+              />
+              <input
+                type="number"
+                :min="amountRangeBounds.minimum"
+                :max="valueFilterMaximum"
+                step="0.01"
+                :value="valueFilterMinimum"
+                aria-label="Valor mínimo"
+                :disabled="amountSliderDisabled"
+                @input="updateAmountFilter('minimum', $event)"
+              />
+            </div>
+            <div class="amount-filter__value">
+              <span>Máximo</span>
+              <input
+                type="range"
+                :min="valueFilterMinimum"
+                :max="amountRangeBounds.maximum"
+                step="0.01"
+                :value="valueFilterMaximum"
+                aria-label="Ajustar valor máximo"
+                :disabled="amountSliderDisabled"
+                @input="updateAmountFilter('maximum', $event)"
+              />
+              <input
+                type="number"
+                :min="valueFilterMinimum"
+                :max="amountRangeBounds.maximum"
+                step="0.01"
+                :value="valueFilterMaximum"
+                aria-label="Valor máximo"
+                :disabled="amountSliderDisabled"
+                @input="updateAmountFilter('maximum', $event)"
+              />
+            </div>
+          </template>
+          <div v-else class="amount-filter__value">
+            <span>{{ valueFilterMode === "over" ? "Acima de" : "Abaixo de" }}</span>
+            <input
+              type="range"
+              :min="amountRangeBounds.minimum"
+              :max="amountRangeBounds.maximum"
+              step="0.01"
+              :value="valueFilterThreshold"
+              aria-label="Ajustar valor limite"
+              :disabled="amountSliderDisabled"
+              @input="updateAmountFilter('threshold', $event)"
+            />
+            <input
+              type="number"
+              :min="amountRangeBounds.minimum"
+              :max="amountRangeBounds.maximum"
+              step="0.01"
+              :value="valueFilterThreshold"
+              aria-label="Valor limite"
+              :disabled="amountSliderDisabled"
+              @input="updateAmountFilter('threshold', $event)"
+            />
+          </div>
         </div>
       </fieldset>
     </template>
@@ -492,6 +684,99 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   z-index: 1;
   outline: 2px solid var(--color-brand);
   outline-offset: -2px;
+}
+
+.amount-filter {
+  display: grid;
+  width: min(34rem, 100%);
+  gap: 0.4rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.amount-filter legend {
+  margin-bottom: 0.35rem;
+  color: var(--color-muted);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.amount-filter__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.amount-filter__mode {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.amount-filter__mode-select {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0.4rem 0.55rem;
+  font: inherit;
+}
+
+.amount-filter__range {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.amount-filter__values {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.amount-filter__value {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 3.7rem minmax(4rem, 1fr) 6.5rem;
+  gap: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.amount-filter__value input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-brand);
+}
+
+.amount-filter__value input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0.35rem 0.45rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-filter__value input:focus-visible,
+.amount-filter__mode-select:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.amount-filter:disabled {
+  opacity: 0.6;
 }
 
 .record-amount {
