@@ -97,11 +97,11 @@ const isContractorSearchEmpty = computed(
 
 .contractor-card {
   display: grid;
-  gap: 1rem;
-  border: 1px solid rgba(20, 32, 19, 0.08);
-  border-radius: 1rem;
-  background: #fff;
-  padding: 1.1rem;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  padding: var(--space-6);
 }
 
 .contractor-card h3,

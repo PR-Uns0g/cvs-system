@@ -27,7 +27,9 @@ const toggleRecordForm = () => {
       <div class="launch-actions">
         <button
           type="button"
-          :class="['page-shell__cta', { 'page-shell__cta--danger': showRecordForm }]"
+          :class="
+            showRecordForm ? 'secondary-action' : 'page-shell__cta page-shell__cta--finance'
+          "
           @click="toggleRecordForm"
         >
           <i :class="showRecordForm ? 'pi pi-times' : 'pi pi-plus'" />

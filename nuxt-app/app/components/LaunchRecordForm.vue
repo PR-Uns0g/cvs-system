@@ -181,7 +181,7 @@ const submitActiveRecord = () =>
         <div class="form-actions">
           <button
             type="submit"
-            class="page-shell__cta"
+            class="page-shell__cta page-shell__cta--finance"
             :disabled="submitting || (activeInputMode === 'invoice' && !selectedFile)"
           >
             <i class="pi pi-check" />
@@ -202,7 +202,11 @@ const submitActiveRecord = () =>
     <p v-if="submissionError" class="launch-form-message launch-form-message--error" role="alert">
       {{ submissionError }}
     </p>
-    <p v-if="submissionMessage" class="launch-form-message" role="status">
+    <p
+      v-if="submissionMessage"
+      class="launch-form-message launch-form-message--success"
+      role="status"
+    >
       {{ submissionMessage }}
     </p>
   </div>
@@ -218,7 +222,7 @@ const submitActiveRecord = () =>
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  border-bottom: 1px solid rgba(20, 32, 19, 0.1);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .record-mode-tabs__tab {
@@ -270,11 +274,18 @@ const submitActiveRecord = () =>
 
 .launch-form-message {
   margin: 0;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
   color: var(--color-brand-strong);
 }
 
 .launch-form-message--error {
-  color: #ab3030;
+  color: var(--color-error);
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.launch-form-message--success {
+  background: rgba(16, 185, 129, 0.1);
 }
 
 .upload-dropzone--input {

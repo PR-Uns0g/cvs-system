@@ -50,6 +50,10 @@ const searchText = computed({
   gap: 1.25rem;
 }
 
+.section-toolbar > .section-header {
+  margin-bottom: 0;
+}
+
 .table-search {
   display: flex;
   align-items: flex-end;

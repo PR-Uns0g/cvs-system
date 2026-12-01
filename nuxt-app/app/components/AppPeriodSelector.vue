@@ -218,10 +218,10 @@ onBeforeUnmount(() => {
   display: grid;
   width: min(32rem, calc(100vw - 2rem));
   gap: 1rem;
-  border: 1px solid rgba(47, 122, 79, 0.14);
-  border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 24px 50px rgba(16, 24, 17, 0.14);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
   padding: 1rem;
 }
 

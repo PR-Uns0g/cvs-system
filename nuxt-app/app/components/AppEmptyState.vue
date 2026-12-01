@@ -46,7 +46,7 @@ const classes = computed(() => [
 
 <style scoped>
 .empty-state--panel {
-  border: 1px dashed rgba(20, 32, 19, 0.12);
-  background: rgba(247, 250, 247, 0.65);
+  border: 1px dashed var(--color-border);
+  background: var(--color-surface);
 }
 </style>

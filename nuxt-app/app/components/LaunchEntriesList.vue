@@ -192,8 +192,9 @@ const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
 .inline-panel {
   display: grid;
   gap: 1rem;
-  background: rgba(244, 248, 243, 0.96);
-  padding: 1.2rem;
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  padding: var(--space-6);
 }
 
 .inline-panel h3 {
@@ -204,11 +205,11 @@ const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
 .tax-panel-summary {
   display: grid;
   gap: 0.2rem;
-  margin: 0.75rem 0 0;
-  padding: 0.75rem 0.95rem;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(20, 32, 19, 0.08);
-  background: #fff;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .tax-panel-summary__label {
@@ -242,10 +243,10 @@ const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
 .tax-card {
   display: grid;
   gap: 0.35rem;
-  border: 1px solid rgba(20, 32, 19, 0.06);
-  border-radius: 1.2rem;
-  background: #fff;
-  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  padding: var(--space-4);
 }
 
 .tax-card__name,
@@ -286,7 +287,6 @@ const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
 
 @media (max-width: 820px) {
   .table-pagination {
-    grid-template-columns: 1fr;
     align-items: stretch;
     flex-direction: column;
   }

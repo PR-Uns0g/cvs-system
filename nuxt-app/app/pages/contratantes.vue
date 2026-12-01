@@ -20,7 +20,7 @@ const toggleCreateForm = () => {
     <template #actions>
       <button
         type="button"
-        :class="['page-shell__cta', { 'page-shell__cta--danger': showCreateForm }]"
+        :class="showCreateForm ? 'secondary-action' : 'page-shell__cta'"
         @click="toggleCreateForm"
       >
         <i :class="showCreateForm ? 'pi pi-times' : 'pi pi-plus'" />
