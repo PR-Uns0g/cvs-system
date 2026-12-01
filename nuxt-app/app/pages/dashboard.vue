@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import type { Contractor, LaunchEntry } from "~/types/domain";
+import type { Contractor } from "~/types/domain";
+
+type DashboardLaunchPreview = {
+  id: string | number;
+  date: string;
+  contractor: string;
+  contractorRevenue: string;
+  myRevenue: string;
+  status: string;
+  statusTone: "success" | "warn" | "danger" | "neutral";
+};
 
 useHead({ title: "Dashboard | CVS System" });
 
@@ -24,7 +34,7 @@ const dashboard = {
 const selectedContractorLabel = computed(() =>
   selectedContractorId.value ? "Contratante selecionado" : "Todos os contratantes",
 );
-const recentEntries = ref<LaunchEntry[]>([]);
+const recentEntries = ref<DashboardLaunchPreview[]>([]);
 const launchCount = computed(() => recentEntries.value.length);
 </script>
 

@@ -3,6 +3,10 @@ const props = defineProps<{
   visible: boolean;
 }>();
 
+const emit = defineEmits<{
+  submitted: [];
+}>();
+
 const activeInputMode = ref<"invoice" | "manual">("invoice");
 const selectedFile = shallowRef<File | null>(null);
 const manualForm = reactive({
@@ -37,6 +41,7 @@ const submitRecord = async (body: Record<string, string> | Blob) => {
       body,
     });
     submissionMessage.value = "Solicitação enviada.";
+    emit("submitted");
   } catch (error) {
     submissionError.value =
       error instanceof Error ? error.message : "Não foi possível enviar o lançamento.";

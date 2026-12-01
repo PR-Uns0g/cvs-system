@@ -183,6 +183,13 @@
   background: rgba(15, 45, 82, 0.025);
 }
 
+.table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+}
+
 .table-action {
   display: inline-flex;
   align-items: center;

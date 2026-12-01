@@ -1,14 +1,7 @@
 import { db } from "../../prisma/db";
 
 export default defineEventHandler(async (event) => {
-    const user = await getAuthenticatedUser(event);
-    if (!user) {
-        throw createError({
-            status: 401,
-            statusText: "Unauthorized",
-            message: "You must be authenticated to create a new contractor.",
-        });
-    }
+    const user = await requireAuthenticatedUser(event);
 
     const body: unknown = await readBody(event);
     if (typeof body !== "object" || body === null || Array.isArray(body)) {

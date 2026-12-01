@@ -3,18 +3,15 @@ import type { LaunchEntry } from "~/types/domain";
 
 useHead({ title: "Lançamentos | CVS System" });
 
-const entries = ref<LaunchEntry[]>([]);
+const {
+  data: entries,
+  pending,
+  error,
+  refresh,
+} = await useLazyFetch<LaunchEntry[]>("/api/records", {
+  default: () => [],
+});
 const showRecordForm = ref(false);
-const pending = ref(false);
-const statusCounts = computed(() =>
-  entries.value.reduce(
-    (totals, entry) => {
-      totals[entry.statusTone] += 1;
-      return totals;
-    },
-    { success: 0, warn: 0, danger: 0, neutral: 0 },
-  ),
-);
 const toggleRecordForm = () => {
   showRecordForm.value = !showRecordForm.value;
 };
@@ -38,7 +35,7 @@ const toggleRecordForm = () => {
       </div>
     </template>
 
-    <LaunchRecordForm :visible="showRecordForm" />
+    <LaunchRecordForm :visible="showRecordForm" @submitted="refresh" />
 
     <section class="panel-card filter-strip">
       <div class="filter-strip__item">
@@ -47,26 +44,30 @@ const toggleRecordForm = () => {
       </div>
     </section>
 
-    <section v-if="!pending && !entries.length" class="panel-card launch-empty-hero">
+    <section v-if="error" class="panel-card launch-empty-hero">
+      <AppEmptyState
+        variant="void"
+        stacked
+        icon="pi pi-exclamation-triangle"
+        title="Não foi possível carregar os lançamentos."
+        description="Atualize a página para tentar novamente."
+      />
+    </section>
+
+    <section
+      v-else-if="!pending && !entries.length"
+      class="panel-card launch-empty-hero"
+    >
       <AppEmptyState
         variant="void"
         stacked
         icon="pi pi-receipt"
-        title="Os lançamentos não estão conectados a uma fonte de dados."
-        description="Os envios são encaminhados à API, mas ainda não são persistidos."
+        title="Nenhum lançamento encontrado."
+        description="Envie um XML ou registre um lançamento manual para começar."
       />
     </section>
 
-    <section v-else class="panel-grid panel-grid--stats launch-stats">
-      <AppStatCard label="Processados" :value="String(statusCounts.success)"
-        detail="Notas já conferidas e prontas para consulta." icon="pi pi-check" tone="success" />
-      <AppStatCard label="Pendentes" :value="String(statusCounts.warn)"
-        detail="Registros aguardando complemento ou revisão." icon="pi pi-clock" tone="warn" />
-      <AppStatCard label="Falhas" :value="String(statusCounts.danger)"
-        detail="Arquivos que exigem correção antes de seguirem." icon="pi pi-exclamation-triangle" tone="danger" />
-    </section>
-
-    <LaunchEntriesList :entries="entries" :pending="pending" />
+    <LaunchEntriesList v-else :entries="entries" :pending="pending" />
   </AppPageShell>
 </template>
 

@@ -12,14 +12,7 @@ import { extractNfseData, NfseExtractionError } from "../utils/nfse";
 const MAX_INVOICE_XML_BYTES = 5_000_000;
 
 export default defineEventHandler(async (event) => {
-  const user = await getAuthenticatedUser(event);
-  if (!user) {
-    throw createError({
-      status: 401,
-      statusText: "Unauthorized",
-      message: "You must be authenticated to create a new record.",
-    });
-  }
+  const user = await requireAuthenticatedUser(event);
 
   const contentType = getRequestHeader(event, "content-type")
     ?.split(";", 1)[0]

@@ -9,13 +9,80 @@ const props = defineProps<{
 const search = ref("");
 const currentPage = ref(1);
 const pageSize = 10;
-const expandedTaxesId = ref<string | number | null>(null);
+const expandedDetailsId = ref<string | number | null>(null);
+
+const currencyFormatter = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const percentFormatter = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+type AmountEmphasis = "low" | "medium" | "high";
+
+const formatCurrency = (amount: number) => currencyFormatter.format(amount);
+const formatDate = (date: string) => {
+  const parsed = new Date(date);
+  return Number.isNaN(parsed.getTime()) ? "—" : dateFormatter.format(parsed);
+};
+const formatRecordAmount = (entry: LaunchEntry) => {
+  const sign = entry.direction === "LOSS" ? "−" : "";
+  return `${sign}${formatCurrency(Math.abs(entry.amount))}`;
+};
+const formatRate = (rate: number | null) =>
+  rate === null ? "—" : `${percentFormatter.format(rate)}%`;
+const amountEmphasisByEntryId = computed(() => {
+  const entriesByDirection: Record<LaunchEntry["direction"], LaunchEntry[]> = {
+    GAIN: [],
+    LOSS: [],
+  };
+  for (const entry of props.entries) {
+    entriesByDirection[entry.direction].push(entry);
+  }
+
+  const emphasis = new Map<string | number, AmountEmphasis>();
+  for (const entries of Object.values(entriesByDirection)) {
+    const amounts = [...new Set(entries.map((entry) => Math.abs(entry.amount)))].sort(
+      (left, right) => left - right,
+    );
+    const positionByAmount = new Map(amounts.map((amount, index) => [amount, index]));
+    for (const entry of entries) {
+      const position =
+        amounts.length < 2
+          ? 0.5
+          : (positionByAmount.get(Math.abs(entry.amount)) ?? 0) / (amounts.length - 1);
+      const level: AmountEmphasis =
+        position < 1 / 3 ? "low" : position < 2 / 3 ? "medium" : "high";
+      emphasis.set(entry.id, level);
+    }
+  }
+  return emphasis;
+});
+const recordAmountClasses = (entry: LaunchEntry) => [
+  "record-amount",
+  `record-amount--${entry.direction.toLowerCase()}`,
+  `record-amount--${amountEmphasisByEntryId.value.get(entry.id) ?? "medium"}`,
+];
+const hasDetails = (entry: LaunchEntry) =>
+  Boolean(entry.taxes?.length || entry.description?.trim());
 
 const filteredEntries = computed(() => {
   const term = search.value.trim().toLowerCase();
   if (!term) return props.entries;
   return props.entries.filter((entry) =>
-    [entry.date, entry.contractor, entry.status, entry.xmlLabel]
+    [
+      formatDate(entry.date),
+      entry.source,
+      entry.description ?? "",
+      formatCurrency(entry.amount),
+    ]
       .join(" ")
       .toLowerCase()
       .includes(term),
@@ -35,21 +102,21 @@ watch(filteredEntries, () => {
   if (currentPage.value > totalPages.value) currentPage.value = totalPages.value;
 });
 
-const toggleTaxes = (entryId: string | number) => {
-  expandedTaxesId.value = expandedTaxesId.value === entryId ? null : entryId;
+const toggleDetails = (entryId: string | number) => {
+  expandedDetailsId.value = expandedDetailsId.value === entryId ? null : entryId;
 };
 const previousPage = () => (currentPage.value = Math.max(1, currentPage.value - 1));
 const nextPage = () => (currentPage.value = Math.min(totalPages.value, currentPage.value + 1));
-const percentFormatter = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 const formatTotalRateOverInvoice = (entry: LaunchEntry) =>
-  entry.myRevenueNumber <= 0
+  entry.taxesTotal === undefined || Math.abs(entry.amount) === 0
     ? "—"
-    : `${percentFormatter.format((entry.taxesTotalNumber / entry.myRevenueNumber) * 100)}%`;
-const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
-  nf <= 0 ? "—" : `${percentFormatter.format((tax.valueNumber / nf) * 100)}%`;
+    : `${percentFormatter.format((entry.taxesTotal / Math.abs(entry.amount)) * 100)}%`;
+const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
+  const revenue = Math.abs(amount);
+  return revenue === 0
+    ? "—"
+    : `${percentFormatter.format((tax.amount / revenue) * 100)}%`;
+};
 </script>
 
 <template>
@@ -58,7 +125,7 @@ const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
     eyebrow="Listagem"
     title="Todos os lançamentos"
     search-label="Buscar lançamentos"
-    placeholder="Pesquise por contratante, status, data ou XML"
+    placeholder="Pesquise por origem, descrição, data ou valor"
     :count-label="pending ? 'Carregando' : `${filteredEntries.length} registros`"
     stack-at="820"
   >
@@ -86,38 +153,41 @@ const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
           <thead>
             <tr>
               <th>Data</th>
-              <th>Contratante</th>
-              <th>Meu Faturamento</th>
-              <th>Total Impostos</th>
-              <th>Status</th>
-              <th>Impostos</th>
+              <th>Origem / Contratante</th>
+              <th>Valor</th>
+              <th>Impostos (total)</th>
               <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             <template v-for="entry in paginatedEntries" :key="entry.id">
               <tr>
-                <td>{{ entry.date }}</td>
-                <td>{{ entry.contractor }}</td>
-                <td>{{ entry.myRevenue }}</td>
-                <td>{{ entry.taxesTotal }}</td>
+                <td>{{ formatDate(entry.date) }}</td>
+                <td>{{ entry.source || "—" }}</td>
                 <td>
-                  <span :class="['status-pill', `status-pill--${entry.statusTone}`]">
-                    {{ entry.status }}
-                  </span>
+                  <strong :class="recordAmountClasses(entry)">
+                    {{ formatRecordAmount(entry) }}
+                  </strong>
                 </td>
                 <td>
+                  <strong
+                    v-if="entry.taxesTotal !== undefined"
+                    class="record-amount record-amount--tax"
+                  >
+                    {{ formatCurrency(entry.taxesTotal) }}
+                  </strong>
+                  <span v-else>—</span>
+                </td>
+                <td class="table-actions">
                   <button
                     type="button"
                     class="table-action table-action--ghost"
-                    :disabled="!entry.taxes.length"
-                    @click="toggleTaxes(entry.id)"
+                    :disabled="!hasDetails(entry)"
+                    @click="toggleDetails(entry.id)"
                   >
-                    <i :class="expandedTaxesId === entry.id ? 'pi pi-eye-slash' : 'pi pi-eye'" />
-                    <span>Ver</span>
+                    <i :class="expandedDetailsId === entry.id ? 'pi pi-eye-slash' : 'pi pi-eye'" />
+                    <span>Mais</span>
                   </button>
-                </td>
-                <td>
                   <button type="button" class="table-action table-action--danger" disabled>
                     <i class="pi pi-trash" />
                     <span>Remover</span>
@@ -125,31 +195,47 @@ const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
                 </td>
               </tr>
   
-              <tr v-if="expandedTaxesId === entry.id">
-                <td colspan="7" class="details-row">
+              <tr v-if="expandedDetailsId === entry.id">
+                <td colspan="5" class="details-row">
                   <div class="inline-panel">
-                    <div>
-                      <p class="section-header__eyebrow">Impostos</p>
-                      <h3>Composição do total de impostos</h3>
-                      <p class="tax-panel-summary">
-                        <span class="tax-panel-summary__label">Alíquota total (sobre NF)</span>
-                        <span class="tax-panel-summary__value">{{ formatTotalRateOverInvoice(entry) }}</span>
-                        <span class="tax-panel-summary__hint">
-                          Percentual do total de impostos em relação ao valor da sua nota.
-                        </span>
+                    <section v-if="entry.taxes?.length" class="details-section">
+                      <div>
+                        <p class="section-header__eyebrow">Impostos</p>
+                        <h3>Composição do total de impostos</h3>
+                        <p class="tax-panel-summary">
+                          <span class="tax-panel-summary__label">Alíquota total (sobre NF)</span>
+                          <span class="tax-panel-summary__value">
+                            {{ formatTotalRateOverInvoice(entry) }}
+                          </span>
+                          <span class="tax-panel-summary__hint">
+                            Percentual do total de impostos em relação ao valor da sua nota.
+                          </span>
+                        </p>
+                      </div>
+
+                      <div class="tax-grid">
+                        <article v-for="tax in entry.taxes" :key="tax.name" class="tax-card">
+                          <p class="tax-card__name">{{ tax.name }}</p>
+                          <strong class="tax-card__value">{{ formatCurrency(tax.amount) }}</strong>
+                          <small v-if="tax.rate !== null" class="tax-card__declared">
+                            Declarada: {{ formatRate(tax.rate) }}
+                          </small>
+                          <small class="tax-card__aliquota">
+                            Alíquota: {{ formatRateOverInvoice(tax, entry.amount) }}
+                          </small>
+                        </article>
+                      </div>
+                    </section>
+
+                    <section class="details-section">
+                      <div>
+                        <p class="section-header__eyebrow">Descrição</p>
+                        <h3>Descrição da transação</h3>
+                      </div>
+                      <p class="transaction-description">
+                        {{ entry.description?.trim() || "Sem descrição informada." }}
                       </p>
-                    </div>
-  
-                    <div class="tax-grid">
-                      <article v-for="tax in entry.taxes" :key="tax.name" class="tax-card">
-                        <p class="tax-card__name">{{ tax.name }}</p>
-                        <strong class="tax-card__value">{{ tax.value }}</strong>
-                        <small v-if="tax.rate !== '-'" class="tax-card__declared">Declarada: {{ tax.rate }}</small>
-                        <small class="tax-card__aliquota">
-                          Alíquota: {{ formatRateOverInvoice(tax, entry.myRevenueNumber) }}
-                        </small>
-                      </article>
-                    </div>
+                    </section>
                   </div>
                 </td>
               </tr>
@@ -179,6 +265,40 @@ const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
 </template>
 
 <style scoped>
+.record-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.record-amount--gain {
+  color: var(--color-growth-strong);
+}
+
+.record-amount--loss {
+  color: var(--color-error);
+}
+
+.record-amount--tax {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.record-amount--low {
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+
+.record-amount--medium {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.record-amount--high {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
 .table-action:disabled {
   cursor: not-allowed;
   opacity: 0.55;
@@ -200,6 +320,18 @@ const formatRateOverInvoice = (tax: TaxDetail, nf: number) =>
 .inline-panel h3 {
   margin: 0.35rem 0 0;
   font-size: 1.1rem;
+}
+
+.details-section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.transaction-description {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .tax-panel-summary {
