@@ -102,6 +102,7 @@ export default defineEventHandler(async (event) => {
 
     return {
       id: record.id,
+      type: record.type,
       date: date.toISOString(),
       direction: record.direction,
       source: record.contractor?.legalName ?? record.source,

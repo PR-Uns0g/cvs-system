@@ -35,31 +35,33 @@ const searchInput = ref<HTMLInputElement | null>(null);
       </div>
 
       <div :class="['table-search', `table-search--stack-${props.stackAt}`]">
+        <div class="table-search__bar">
+          <div class="mock-field">
+            <label class="table-search__label" :for="searchInputId">{{ props.searchLabel }}</label>
+            <div class="table-search__input">
+              <input
+                ref="searchInput"
+                :id="searchInputId"
+                v-model="searchText"
+                class="mock-input"
+                :placeholder="props.placeholder"
+                :disabled="props.searchDisabled"
+              />
+              <button
+                type="button"
+                class="table-search__button"
+                :aria-label="props.searchLabel"
+                :title="props.searchLabel"
+                :disabled="props.searchDisabled"
+                @click="searchInput?.focus()"
+              >
+                <i class="pi pi-search" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
         <div v-if="$slots.filters" class="table-search__filters">
           <slot name="filters" />
-        </div>
-        <div class="mock-field">
-          <label class="table-search__label" :for="searchInputId">{{ props.searchLabel }}</label>
-          <div class="table-search__input">
-            <input
-              ref="searchInput"
-              :id="searchInputId"
-              v-model="searchText"
-              class="mock-input"
-              :placeholder="props.placeholder"
-              :disabled="props.searchDisabled"
-            />
-            <button
-              type="button"
-              class="table-search__button"
-              :aria-label="props.searchLabel"
-              :title="props.searchLabel"
-              :disabled="props.searchDisabled"
-              @click="searchInput?.focus()"
-            >
-              <i class="pi pi-search" aria-hidden="true" />
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -81,19 +83,25 @@ const searchInput = ref<HTMLInputElement | null>(null);
 }
 
 .table-search {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.table-search__bar {
+  width: 100%;
 }
 
 .table-search .mock-field {
-  flex: 1;
+  width: 100%;
 }
 
 .table-search__filters {
   display: flex;
-  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
 }
 
 .table-search__label {
@@ -143,23 +151,13 @@ const searchInput = ref<HTMLInputElement | null>(null);
 
 @media (max-width: 820px) {
   .table-search--stack-820 {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .table-search__filters {
-    flex-direction: column;
+    gap: 0.65rem;
   }
 }
 
 @media (max-width: 900px) {
   .table-search--stack-900 {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .table-search__filters {
-    flex-direction: column;
+    gap: 0.65rem;
   }
 }
 </style>

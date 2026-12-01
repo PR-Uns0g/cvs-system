@@ -14,6 +14,7 @@ export type TaxDetail = {
 
 export type LaunchEntry = {
   id: number | string;
+  type: "MANUAL" | "INVOICE";
   date: string;
   direction: "GAIN" | "LOSS";
   source: string;

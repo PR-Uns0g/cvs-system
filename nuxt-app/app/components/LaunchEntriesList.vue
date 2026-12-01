@@ -8,6 +8,7 @@ const props = defineProps<{
 
 const search = ref("");
 const period = ref<{ period_start: string; period_end: string; label: string } | null>(null);
+const recordType = ref<"ALL" | LaunchEntry["type"]>("ALL");
 const currentPage = ref(1);
 const pageSize = 10;
 const expandedDetailsId = ref<string | number | null>(null);
@@ -77,6 +78,11 @@ const hasDetails = (entry: LaunchEntry) =>
   Boolean(entry.taxes?.length || entry.description?.trim());
 const hasInvoiceFile = (entry: LaunchEntry) => entry.hasInvoiceFile;
 const periodOptions = ["all", "month", "30", "7", "quarter", "year"] as const;
+const recordTypeOptions = [
+  { label: "Todos", value: "ALL" },
+  { label: "Manuais", value: "MANUAL" },
+  { label: "Notas fiscais", value: "INVOICE" },
+] as const;
 const downloadInvoice = async (entry: LaunchEntry) => {
   downloadingEntryId.value = entry.id;
   downloadError.value = "";
@@ -106,6 +112,8 @@ const downloadInvoice = async (entry: LaunchEntry) => {
 const filteredEntries = computed(() => {
   const term = search.value.trim().toLowerCase();
   return props.entries.filter((entry) => {
+    if (recordType.value !== "ALL" && entry.type !== recordType.value) return false;
+
     if (period.value) {
       const entryDate = new Date(entry.date);
       if (Number.isNaN(entryDate.getTime())) return false;
@@ -127,9 +135,9 @@ const filteredEntries = computed(() => {
     );
   });
 });
-const isSearchEmpty = computed(
+const hasNoFilteredEntries = computed(
   () =>
-    search.value.trim().length > 0 &&
+    (search.value.trim().length > 0 || period.value !== null || recordType.value !== "ALL") &&
     props.entries.length > 0 &&
     filteredEntries.value.length === 0,
 );
@@ -151,6 +159,7 @@ const totalTaxes = computed(() =>
 
 watch(search, () => (currentPage.value = 1));
 watch(period, () => (currentPage.value = 1));
+watch(recordType, () => (currentPage.value = 1));
 watch(filteredEntries, () => {
   if (currentPage.value > totalPages.value) currentPage.value = totalPages.value;
 });
@@ -194,6 +203,22 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
           @change="period = $event"
         />
       </label>
+      <fieldset class="record-type-filter">
+        <legend>Tipo de lançamento</legend>
+        <div class="record-type-filter__options">
+          <button
+            v-for="option in recordTypeOptions"
+            :key="option.value"
+            type="button"
+            class="record-type-filter__option"
+            :class="{ 'record-type-filter__option--active': recordType === option.value }"
+            :aria-pressed="recordType === option.value"
+            @click="recordType = option.value"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+      </fieldset>
     </template>
     <template #results>
       <p v-if="downloadError" class="download-error" role="alert">
@@ -207,12 +232,16 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
       />
       <AppEmptyState
         v-else-if="!filteredEntries.length"
-        :variant="isSearchEmpty ? 'search' : 'void'"
+        :variant="hasNoFilteredEntries ? 'search' : 'void'"
         icon="pi pi-receipt"
-        :title="isSearchEmpty ? 'Nenhum resultado para a busca.' : 'Nenhum lançamento encontrado.'"
+        :title="
+          hasNoFilteredEntries
+            ? 'Nenhum resultado para os filtros aplicados.'
+            : 'Nenhum lançamento encontrado.'
+        "
         :description="
-          isSearchEmpty
-            ? 'Limpe o filtro ou tente outro termo.'
+          hasNoFilteredEntries
+            ? 'Ajuste ou limpe os filtros para ver outros lançamentos.'
             : period
               ? 'Escolha outro período para consultar os lançamentos.'
             : 'Envie um XML para criar o primeiro lançamento.'
@@ -408,6 +437,61 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.record-type-filter {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.record-type-filter legend {
+  margin-bottom: 0.35rem;
+  color: var(--color-muted);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.record-type-filter__options {
+  display: inline-flex;
+  width: fit-content;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.record-type-filter__option {
+  border: 0;
+  border-right: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+  padding: 0.45rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.record-type-filter__option:last-child {
+  border-right: 0;
+}
+
+.record-type-filter__option--active {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+.record-type-filter__option:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
 }
 
 .record-amount {
