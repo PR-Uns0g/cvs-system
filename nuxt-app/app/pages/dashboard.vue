@@ -35,7 +35,7 @@ const launchCount = computed(() => recentEntries.value.length);
     subtitle="Prévia visual do painel de faturamento e lançamentos."
   >
     <template #actions>
-      <NuxtLink to="/lancamentos" class="page-shell__cta">
+      <NuxtLink to="/lancamentos" class="page-shell__cta page-shell__cta--finance">
         <i class="pi pi-arrow-right" />
         <span>Ir para lançamentos</span>
       </NuxtLink>

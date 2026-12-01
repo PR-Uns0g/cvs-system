@@ -8,6 +8,7 @@
   --color-brand: #0F2D52;
   --color-brand-strong: #0B2544;
   --color-growth: #00A86B;
+  --color-growth-strong: #007A4D;
   --color-success: #10B981;
   --color-warning: #F59E0B;
   --color-error: #DC2626;
@@ -169,6 +170,11 @@ button[disabled] {
   padding: 0.75rem 1rem;
 }
 
+.page-shell__cta--finance {
+  background: var(--color-growth-strong);
+  color: #fff;
+}
+
 .page-shell__cta--danger, .secondary-action.page-shell__cta--danger {
   background: var(--color-error);
   box-shadow: none;
@@ -307,7 +313,7 @@ button[disabled] {
 }
 
 .status-pill--success {
-  background: rgba(47, 122, 79, 0.12);
+  background: rgba(16, 185, 129, 0.12);
   color: var(--color-brand-strong);
 }
 
@@ -780,7 +786,7 @@ button[disabled] {
 }
 
 .form-feedback--success {
-  background: rgba(47, 122, 79, 0.1);
+  background: rgba(16, 185, 129, 0.1);
   color: var(--color-brand-strong);
 }
 

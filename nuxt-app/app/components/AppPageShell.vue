@@ -45,12 +45,23 @@ defineProps<{
 }
 
 .page-shell__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0 0 var(--space-2);
-  color: var(--color-brand);
+  color: var(--color-muted);
   font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.page-shell__eyebrow::before {
+  width: 0.75rem;
+  height: 0.125rem;
+  border-radius: 999px;
+  background: var(--color-growth);
+  content: "";
 }
 
 .page-shell__intro h1 {

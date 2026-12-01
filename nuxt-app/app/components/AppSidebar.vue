@@ -260,6 +260,7 @@ const isActiveRoute = (to: string) => {
 .app-nav__link.is-active {
   border-color: rgba(15, 45, 82, 0.12);
   background: rgba(15, 45, 82, 0.08);
+  box-shadow: inset 3px 0 0 var(--color-growth);
   color: var(--color-brand);
 }
 
@@ -319,6 +320,10 @@ const isActiveRoute = (to: string) => {
 .app-user-trigger[aria-expanded="true"] {
   border-color: rgba(15, 45, 82, 0.24);
   background: var(--color-bg);
+}
+
+.app-user-trigger[aria-expanded="true"] {
+  box-shadow: inset 0 -3px 0 var(--color-growth);
 }
 
 .app-user-trigger__avatar {

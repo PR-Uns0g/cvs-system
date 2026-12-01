@@ -5,8 +5,8 @@ const props = defineProps<{
 }>();
 
 const chartMetricDefs = [
-  { id: "revenue", label: "Faturamento", color: "#0F2D52" },
-  { id: "taxes", label: "Montante de Impostos", color: "#00A86B" },
+  { id: "revenue", label: "Faturamento", color: "#00A86B" },
+  { id: "taxes", label: "Montante de Impostos", color: "#64748B" },
 ] as const;
 const selectedMetrics = ref<string[]>(["revenue", "taxes"]);
 const chartData = { labels: [] as string[], datasets: [] };
