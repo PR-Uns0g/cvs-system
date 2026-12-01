@@ -22,6 +22,15 @@ const searchText = computed({
 });
 const searchInputId = useId();
 const searchInput = ref<HTMLInputElement | null>(null);
+const filtersOpen = ref(false);
+const isSearchDisabled = computed(() => props.searchDisabled || filtersOpen.value);
+const toggleFilters = () => {
+  if (filtersOpen.value) {
+    filtersOpen.value = false;
+  } else if (!searchText.value.trim()) {
+    filtersOpen.value = true;
+  }
+};
 </script>
 
 <template>
@@ -45,14 +54,14 @@ const searchInput = ref<HTMLInputElement | null>(null);
                 v-model="searchText"
                 class="mock-input"
                 :placeholder="props.placeholder"
-                :disabled="props.searchDisabled"
+                :disabled="isSearchDisabled"
               />
               <button
                 type="button"
                 class="table-search__button"
                 :aria-label="props.searchLabel"
                 :title="props.searchLabel"
-                :disabled="props.searchDisabled"
+                :disabled="isSearchDisabled"
                 @click="searchInput?.focus()"
               >
                 <i class="pi pi-search" aria-hidden="true" />
@@ -60,7 +69,23 @@ const searchInput = ref<HTMLInputElement | null>(null);
             </div>
           </div>
         </div>
-        <div v-if="$slots.filters" class="table-search__filters">
+        <div v-if="$slots.filters" class="table-search__filter-toggle">
+          <button
+            type="button"
+            class="table-search__filter-button"
+            :aria-expanded="filtersOpen"
+            :disabled="searchText.trim().length > 0 && !filtersOpen"
+            @click="toggleFilters"
+          >
+            <i class="pi pi-filter" aria-hidden="true" />
+            <span>{{ filtersOpen ? "Ocultar filtros" : "Abrir filtros" }}</span>
+            <i
+              :class="filtersOpen ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+        <div v-if="$slots.filters" v-show="filtersOpen" class="table-search__filters">
           <slot name="filters" />
         </div>
       </div>
@@ -100,8 +125,36 @@ const searchInput = ref<HTMLInputElement | null>(null);
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  padding: 0.85rem;
+}
+
+.table-search__filter-toggle {
+  display: flex;
   border-top: 1px solid var(--color-border);
-  padding-top: 0.75rem;
+  padding-top: 0.7rem;
+}
+
+.table-search__filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-brand-strong);
+  padding: 0.5rem 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.table-search__filter-button:disabled {
+  background: var(--color-bg);
+  color: var(--color-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .table-search__label {
@@ -120,6 +173,18 @@ const searchInput = ref<HTMLInputElement | null>(null);
   min-width: 0;
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
+}
+
+.table-search__input .mock-input:disabled {
+  border-color: #cbd5e1;
+  background: #e2e8f0;
+  color: var(--color-muted);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.table-search__input .mock-input:disabled::placeholder {
+  color: #64748b;
 }
 
 .table-search__button {
@@ -141,8 +206,11 @@ const searchInput = ref<HTMLInputElement | null>(null);
 }
 
 .table-search__button:disabled {
+  border-color: #cbd5e1;
+  background: #e2e8f0;
+  color: var(--color-muted);
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 1;
 }
 
 .search-list-panel__results {

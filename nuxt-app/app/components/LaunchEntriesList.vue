@@ -286,7 +286,6 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
     placeholder="Pesquise por origem, descrição, data ou valor"
     :count-label="pending ? 'Carregando' : `${filteredEntries.length} registros`"
     stack-at="820"
-    :search-disabled="Boolean(period)"
   >
     <template #filters>
       <label class="launch-period-filter">
