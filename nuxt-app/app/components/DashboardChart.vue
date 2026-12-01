@@ -5,8 +5,8 @@ const props = defineProps<{
 }>();
 
 const chartMetricDefs = [
-  { id: "revenue", label: "Faturamento", color: "#152318" },
-  { id: "taxes", label: "Montante de Impostos", color: "#2563a6" },
+  { id: "revenue", label: "Faturamento", color: "#0F2D52" },
+  { id: "taxes", label: "Montante de Impostos", color: "#00A86B" },
 ] as const;
 const selectedMetrics = ref<string[]>(["revenue", "taxes"]);
 const chartData = { labels: [] as string[], datasets: [] };
@@ -62,7 +62,7 @@ const toggleMetric = (metricId: string) => {
       </div>
 
       <div class="chart-wrap">
-        <Chart type="bar" :data="chartData" :options="chartOptions" />
+        <Chart type="line" :data="chartData" :options="chartOptions" />
       </div>
     </template>
   </section>
@@ -72,32 +72,31 @@ const toggleMetric = (metricId: string) => {
 .metric-selector {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1.1rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
 }
 
 .metric-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  border: 1px solid rgba(20, 32, 19, 0.1);
-  border-radius: 999px;
-  background: #fff;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
   color: var(--color-text);
-  font-weight: 700;
-  padding: 0.72rem 0.9rem;
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
 }
 
 .metric-chip.is-active {
-  border-color: rgba(47, 122, 79, 0.22);
-  background: rgba(47, 122, 79, 0.06);
+  border-color: rgba(15, 45, 82, 0.18);
+  background: rgba(15, 45, 82, 0.06);
   color: var(--color-brand-strong);
 }
 
 .metric-chip__dot {
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.625rem;
+  height: 0.625rem;
   border-radius: 999px;
 }
-
 </style>

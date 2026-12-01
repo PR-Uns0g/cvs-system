@@ -66,7 +66,7 @@ const launchCount = computed(() => recentEntries.value.length);
       </div>
     </section>
 
-    <section class="panel-grid panel-grid--stats">
+    <section class="panel-grid panel-grid--stats dashboard-stat-grid">
       <AppStatCard
         label="Meu Faturamento"
         :value="isDashboardPending ? 'Carregando...' : dashboard.myRevenue"
@@ -147,3 +147,21 @@ const launchCount = computed(() => recentEntries.value.length);
     </section>
   </AppPageShell>
 </template>
+
+<style scoped>
+.dashboard-stat-grid {
+  grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1280px) {
+  .dashboard-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard-stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>
