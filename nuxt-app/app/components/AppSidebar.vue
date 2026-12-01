@@ -27,16 +27,16 @@ const navigationItems = [
     icon: "pi pi-receipt",
   },
   {
-    label: "Contratantes",
-    description: "Cadastre, edite e consulte",
-    to: "/contratantes",
-    icon: "pi pi-users",
-  },
-  {
     label: "Relatórios",
     description: "Gere um relatório",
     to: "/relatorios",
     icon: "pi pi-chart-bar",
+  },
+  {
+    label: "Contratantes",
+    description: "Cadastre, edite e consulte",
+    to: "/contratantes",
+    icon: "pi pi-users",
   },
 ];
 
@@ -98,11 +98,7 @@ const isActiveRoute = (to: string) => {
     <div class="app-sidebar__surface">
       <NuxtLink to="/" class="app-brand" @click="closeMenu">
         <AppBrandMark />
-
-        <div class="app-brand__copy">
-          <strong>CVS System</strong>
-          <small>Versão {{ appVersion }}</small>
-        </div>
+        <small class="app-brand__version">Versão {{ appVersion }}</small>
       </NuxtLink>
 
       <nav class="app-nav" aria-label="Navegação principal">
@@ -177,18 +173,17 @@ const isActiveRoute = (to: string) => {
   width: 3rem;
   height: 3rem;
   border: 0;
-  border-radius: 1rem;
-  background: rgba(16, 24, 17, 0.9);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
   color: #fff;
-  box-shadow: 0 18px 30px rgba(16, 24, 17, 0.18);
+  box-shadow: var(--shadow-soft);
 }
 
 .app-sidebar-backdrop {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(13, 22, 16, 0.48);
-  backdrop-filter: blur(3px);
+  background: rgba(15, 23, 42, 0.36);
 }
 
 .app-sidebar {
@@ -206,46 +201,30 @@ const isActiveRoute = (to: string) => {
   height: 100%;
   min-height: 0;
   flex-direction: column;
-  gap: 2rem;
-  border: 1px solid rgba(47, 122, 79, 0.1);
-  border-radius: 2rem;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.96),
-      rgba(244, 247, 241, 0.92)
-    ),
-    rgba(255, 255, 255, 0.8);
-  box-shadow: 0 28px 60px rgba(21, 36, 24, 0.08);
-  padding: 1.5rem;
+  gap: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-6);
 }
 
 .app-brand {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.app-brand__copy {
-  display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 
-.app-brand__copy strong {
-  font-size: 1.05rem;
-  line-height: 1.2;
-}
-
-.app-brand__copy small {
+.app-brand__version {
   width: fit-content;
-  border-radius: 999px;
-  background: rgba(47, 122, 79, 0.08);
-  color: var(--color-brand-strong);
-  font-size: 0.78rem;
-  font-style: italic;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: var(--text-micro);
+  font-weight: 500;
   line-height: 1.35;
-  padding: 0.3rem 0.65rem;
+  padding: var(--space-1) var(--space-2);
 }
 
 .app-nav {
@@ -253,7 +232,7 @@ const isActiveRoute = (to: string) => {
   flex: 1;
   min-height: 0;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: var(--space-2);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -263,43 +242,36 @@ const isActiveRoute = (to: string) => {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 0.95rem;
+  gap: var(--space-3);
   border: 1px solid transparent;
-  border-radius: 1.25rem;
-  padding: 0.95rem 1rem;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
   transition:
-    transform 0.2s ease,
     border-color 0.2s ease,
     background-color 0.2s ease,
-    box-shadow 0.2s ease;
+    color 0.2s ease;
 }
 
 .app-nav__link:hover {
-  transform: translateX(-2px);
-  border-color: rgba(47, 122, 79, 0.12);
-  background: rgba(47, 122, 79, 0.05);
+  border-color: rgba(15, 45, 82, 0.08);
+  background: rgba(15, 45, 82, 0.04);
 }
 
 .app-nav__link.is-active {
-  border-color: rgba(47, 122, 79, 0.16);
-  background: linear-gradient(
-    180deg,
-    rgba(47, 122, 79, 0.14),
-    rgba(47, 122, 79, 0.06)
-  );
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  border-color: rgba(15, 45, 82, 0.12);
+  background: rgba(15, 45, 82, 0.08);
+  color: var(--color-brand);
 }
 
 .app-nav__icon {
   display: grid;
-  width: 2.65rem;
-  height: 2.65rem;
+  width: 2.5rem;
+  height: 2.5rem;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 0.95rem;
-  background: #fff;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
   color: var(--color-brand);
-  box-shadow: 0 8px 20px rgba(24, 48, 30, 0.08);
 }
 
 .app-nav__copy {
@@ -310,12 +282,12 @@ const isActiveRoute = (to: string) => {
 }
 
 .app-nav__copy strong {
-  font-size: 0.97rem;
+  font-size: var(--text-caption);
 }
 
 .app-nav__copy small {
   color: var(--color-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-micro);
   line-height: 1.35;
 }
 
@@ -330,25 +302,23 @@ const isActiveRoute = (to: string) => {
   width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 0.85rem;
-  border: 1px solid rgba(20, 32, 19, 0.08);
-  border-radius: 1.4rem;
-  background: rgba(255, 255, 255, 0.88);
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   color: inherit;
   cursor: pointer;
-  padding: 0.85rem 0.95rem;
+  padding: var(--space-3);
   text-align: left;
   transition:
     border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+    background-color 0.2s ease;
 }
 
 .app-user-trigger:hover,
 .app-user-trigger[aria-expanded="true"] {
-  border-color: rgba(47, 122, 79, 0.2);
-  background: #fff;
-  box-shadow: 0 10px 24px rgba(20, 32, 19, 0.08);
+  border-color: rgba(15, 45, 82, 0.24);
+  background: var(--color-bg);
 }
 
 .app-user-trigger__avatar {
@@ -357,8 +327,8 @@ const isActiveRoute = (to: string) => {
   height: 2.8rem;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 1rem;
-  background: linear-gradient(180deg, #152318, #203826);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
   color: #fff;
   font-weight: 800;
 }
@@ -372,7 +342,7 @@ const isActiveRoute = (to: string) => {
 
 .app-user-trigger__copy strong {
   overflow: hidden;
-  font-size: 0.92rem;
+  font-size: var(--text-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -380,7 +350,7 @@ const isActiveRoute = (to: string) => {
 .app-user-trigger__copy small {
   overflow: hidden;
   color: var(--color-muted);
-  font-size: 0.76rem;
+  font-size: var(--text-micro);
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -393,12 +363,12 @@ const isActiveRoute = (to: string) => {
   left: 0;
   z-index: 70;
   display: grid;
-  gap: 0.25rem;
-  border: 1px solid rgba(20, 32, 19, 0.1);
-  border-radius: 1.1rem;
-  background: #fff;
-  box-shadow: 0 18px 40px rgba(20, 32, 19, 0.16);
-  padding: 0.45rem;
+  gap: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  padding: var(--space-1);
 }
 
 .app-account-popover form {
@@ -409,29 +379,29 @@ const isActiveRoute = (to: string) => {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text);
   font: inherit;
   font-weight: 700;
-  padding: 0.8rem 0.85rem;
+  padding: var(--space-3);
   text-align: left;
 }
 
 .app-account-popover__item:hover {
-  background: rgba(47, 122, 79, 0.08);
+  background: rgba(15, 45, 82, 0.06);
   color: var(--color-brand-strong);
 }
 
 .app-account-popover__item--logout {
-  color: #ab3030;
+  color: var(--color-error);
 }
 
 .app-account-popover__item--logout:hover {
-  background: rgba(187, 52, 52, 0.08);
-  color: #8e2525;
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--color-error);
 }
 
 @media (max-width: 1100px) {
@@ -457,18 +427,18 @@ const isActiveRoute = (to: string) => {
   }
 
   .app-sidebar__surface {
-    border-radius: 1.75rem;
+    border-radius: var(--radius-lg);
   }
 }
 
 @media (max-height: 700px) {
   .app-sidebar__surface {
-    gap: 1rem;
-    padding: 1rem;
+    gap: var(--space-4);
+    padding: var(--space-4);
   }
 
   .app-nav__link {
-    padding-block: 0.7rem;
+    padding-block: var(--space-2);
   }
 }
 </style>
