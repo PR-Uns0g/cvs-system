@@ -213,6 +213,34 @@ const submitActiveRecord = () =>
 </template>
 
 <style scoped>
+.upload-dropzone {
+  display: grid;
+  min-height: 14rem;
+  place-items: center;
+  text-align: center;
+  gap: 0.85rem;
+  border: 1.5px dashed rgba(15, 45, 82, 0.24);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  padding: var(--space-8);
+}
+
+.upload-dropzone i {
+  font-size: 2rem;
+  color: var(--color-brand);
+}
+
+.upload-dropzone strong,
+.upload-dropzone p {
+  margin: 0;
+}
+
+.upload-dropzone p {
+  max-width: 26rem;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
 .launch-form-card {
   display: grid;
   gap: 1.25rem;

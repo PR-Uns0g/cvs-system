@@ -69,6 +69,10 @@ const toggleMetric = (metricId: string) => {
 </template>
 
 <style scoped>
+.chart-wrap {
+  height: 20rem;
+}
+
 .metric-selector {
   display: flex;
   flex-wrap: wrap;

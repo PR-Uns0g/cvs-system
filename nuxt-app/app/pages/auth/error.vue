@@ -44,3 +44,15 @@ const { data, error } = await useFetch<{ message: string }>("/api/auth/error", {
     </div>
   </section>
 </template>
+
+<style scoped>
+.auth-error-actions {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+
+.auth-page .auth-error-actions {
+  justify-items: stretch;
+}
+</style>

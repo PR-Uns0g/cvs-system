@@ -96,7 +96,7 @@ export default defineNuxtConfig({
   css: [
     "@fontsource-variable/inter",
     "primeicons/primeicons.css",
-    "~/assets/styles/main.css",
+    "~/assets/styles/base.css",
   ],
   app: {
     head: {

@@ -157,6 +157,7 @@ const fieldLabel = (node: KratosUiNode) => {
             <span>{{ submitLabel }}</span>
           </button>
         </template>
+
       </form>
 
       <p v-else class="form-feedback form-feedback--danger" role="status">
@@ -176,3 +177,89 @@ const fieldLabel = (node: KratosUiNode) => {
     </div>
   </section>
 </template>
+
+<style scoped>
+.login-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.login-form__submit {
+  width: 100%;
+}
+
+.auth-switch {
+  margin: 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--color-brand-strong);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.auth-page .login-form {
+  gap: var(--space-4);
+}
+
+.auth-page .mock-field {
+  gap: var(--space-2);
+}
+
+.auth-page .mock-field > span:first-child {
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.auth-page .mock-input {
+  min-height: 3rem;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.auth-page .mock-input:hover:not(:disabled) {
+  border-color: rgba(15, 45, 82, 0.4);
+}
+
+.auth-page .mock-input:focus {
+  border-color: var(--color-brand);
+}
+
+.auth-page .login-form__submit {
+  min-height: 3rem;
+  margin-top: var(--space-2);
+}
+
+.auth-page .auth-back {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
+}
+
+.auth-page .auth-back:hover {
+  background: rgba(15, 45, 82, 0.06);
+}
+
+.auth-page .auth-switch {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+.auth-page .auth-switch a {
+  color: var(--color-growth-strong);
+}
+</style>

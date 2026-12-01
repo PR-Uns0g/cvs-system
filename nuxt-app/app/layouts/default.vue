@@ -7,3 +7,34 @@
     </main>
   </div>
 </template>
+
+<style>
+@import "~/assets/styles/shared.css";
+@import "~/assets/styles/app.css";
+</style>
+
+<style scoped>
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  column-gap: 1.5rem;
+  min-height: 100vh;
+  padding-right: 1.5rem;
+}
+
+.app-shell__main {
+  min-width: 0;
+  padding: 1.5rem 0;
+}
+
+@media (max-width: 1100px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    padding-right: 0;
+  }
+
+  .app-shell__main {
+    padding: 5rem 1rem 1rem;
+  }
+}
+</style>

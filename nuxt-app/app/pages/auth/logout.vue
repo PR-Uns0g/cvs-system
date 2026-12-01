@@ -34,3 +34,45 @@ useHead({
     </div>
   </section>
 </template>
+
+<style scoped>
+.auth-completion__message {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.auth-completion__message h1,
+.auth-completion__message p {
+  margin: 0;
+}
+
+.auth-completion__message h1 {
+  color: var(--color-text);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.auth-completion__message > p:last-child {
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.auth-completion__icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+  font-size: 1.25rem;
+}
+
+.auth-completion__action {
+  width: 100%;
+  min-height: 3rem;
+}
+</style>

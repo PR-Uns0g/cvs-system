@@ -210,6 +210,22 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 
+.app-datepicker {
+  width: 100%;
+}
+
+.app-datepicker :deep(.p-datepicker-input) {
+  width: 100%;
+}
+
+.app-datepicker :deep(.p-datepicker-dropdown) {
+  border: 1px solid rgba(20, 32, 19, 0.1);
+  border-left: 0;
+  border-radius: 0 1rem 1rem 0;
+  background: rgba(245, 248, 244, 0.95);
+  color: var(--color-brand-strong);
+}
+
 .period-popover {
   position: absolute;
   z-index: 30;
