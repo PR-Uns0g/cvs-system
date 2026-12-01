@@ -21,4 +21,5 @@ export type LaunchEntry = {
   amount: number;
   taxesTotal?: number;
   taxes?: TaxDetail[];
+  hasInvoiceFile: boolean;
 };

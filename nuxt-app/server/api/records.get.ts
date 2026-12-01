@@ -113,6 +113,7 @@ export default defineEventHandler(async (event) => {
             taxes,
           }
         : {}),
+      hasInvoiceFile: Boolean(invoice?.sourceFileKey),
     };
   });
 });

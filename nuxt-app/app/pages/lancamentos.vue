@@ -37,13 +37,6 @@ const toggleRecordForm = () => {
 
     <LaunchRecordForm :visible="showRecordForm" @submitted="refresh" />
 
-    <section class="panel-card filter-strip">
-      <div class="filter-strip__item">
-        <span>Período</span>
-        <AppPeriodSelector disabled />
-      </div>
-    </section>
-
     <section v-if="error" class="panel-card launch-empty-hero">
       <AppEmptyState
         variant="void"

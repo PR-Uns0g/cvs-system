@@ -34,13 +34,14 @@ const searchText = computed({
           <span>{{ props.searchLabel }}</span>
           <input v-model="searchText" class="mock-input" :placeholder="props.placeholder" />
         </label>
-        <span class="pill">{{ props.countLabel }}</span>
       </div>
     </div>
 
     <div class="search-list-panel__results">
       <slot name="results" />
     </div>
+    <span class="pill">{{ props.countLabel }}</span>
+
   </section>
 </template>
 
@@ -50,7 +51,7 @@ const searchText = computed({
   gap: 1.25rem;
 }
 
-.section-toolbar > .section-header {
+.section-toolbar>.section-header {
   margin-bottom: 0;
 }
 

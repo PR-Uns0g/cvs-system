@@ -10,6 +10,8 @@ const search = ref("");
 const currentPage = ref(1);
 const pageSize = 10;
 const expandedDetailsId = ref<string | number | null>(null);
+const downloadingEntryId = ref<string | number | null>(null);
+const downloadError = ref("");
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -72,6 +74,32 @@ const recordAmountClasses = (entry: LaunchEntry) => [
 ];
 const hasDetails = (entry: LaunchEntry) =>
   Boolean(entry.taxes?.length || entry.description?.trim());
+const hasInvoiceFile = (entry: LaunchEntry) => entry.hasInvoiceFile;
+const downloadInvoice = async (entry: LaunchEntry) => {
+  downloadingEntryId.value = entry.id;
+  downloadError.value = "";
+
+  try {
+    const xml = await $fetch<Blob>(
+      `/api/records/${encodeURIComponent(String(entry.id))}/download`,
+      { responseType: "blob" },
+    );
+    const downloadUrl = URL.createObjectURL(xml);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = `nf_${entry.date}_${entry.id}.xml`;
+    link.hidden = true;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1_000);
+  } catch (error) {
+    downloadError.value =
+      error instanceof Error ? error.message : "Não foi possível baixar a nota fiscal.";
+  } finally {
+    downloadingEntryId.value = null;
+  }
+};
 
 const filteredEntries = computed(() => {
   const term = search.value.trim().toLowerCase();
@@ -81,7 +109,7 @@ const filteredEntries = computed(() => {
       formatDate(entry.date),
       entry.source,
       entry.description ?? "",
-      formatCurrency(entry.amount),
+      entry.amount,
     ]
       .join(" ")
       .toLowerCase()
@@ -130,6 +158,9 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
     stack-at="820"
   >
     <template #results>
+      <p v-if="downloadError" class="download-error" role="alert">
+        {{ downloadError }}
+      </p>
       <AppEmptyState
         v-if="pending"
         variant="loading"
@@ -180,17 +211,34 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
                 </td>
                 <td class="table-actions">
                   <button
+                    v-if="hasDetails(entry)"
                     type="button"
                     class="table-action table-action--ghost"
-                    :disabled="!hasDetails(entry)"
                     @click="toggleDetails(entry.id)"
                   >
                     <i :class="expandedDetailsId === entry.id ? 'pi pi-eye-slash' : 'pi pi-eye'" />
                     <span>Mais</span>
                   </button>
+                  <button
+                    v-if="hasInvoiceFile(entry)"
+                    type="button"
+                    class="table-action table-action--ghost"
+                    :disabled="downloadingEntryId === entry.id"
+                    @click="downloadInvoice(entry)"
+                  >
+                    <i
+                      :class="
+                        downloadingEntryId === entry.id
+                          ? 'pi pi-spin pi-spinner'
+                          : 'pi pi-download'
+                      "
+                    />
+                    <span>
+                      {{ downloadingEntryId === entry.id ? "Baixando..." : "Baixar NF" }}
+                    </span>
+                  </button>
                   <button type="button" class="table-action table-action--danger" disabled>
                     <i class="pi pi-trash" />
-                    <span>Remover</span>
                   </button>
                 </td>
               </tr>
@@ -265,6 +313,14 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
 </template>
 
 <style scoped>
+.download-error {
+  margin: 0;
+  border-radius: var(--radius-sm);
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--color-error);
+  padding: var(--space-3) var(--space-4);
+}
+
 .record-amount {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
