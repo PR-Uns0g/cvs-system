@@ -9,6 +9,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     to.path === "/auth/login"
     || to.path === "/auth/register"
     || to.path === "/auth/error"
+    || to.path === "/auth/logout"
   ) {
     authSession.value = { authenticated: false };
     return;

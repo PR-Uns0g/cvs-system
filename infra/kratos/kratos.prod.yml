@@ -19,7 +19,7 @@ selfservice:
       ui_url: https://cvssystem.io/auth/error
     logout:
       after:
-        default_browser_return_url: https://cvssystem.io/auth/login
+        default_browser_return_url: https://cvssystem.io/auth/logout
     login:
       ui_url: https://cvssystem.io/auth/login
     registration:

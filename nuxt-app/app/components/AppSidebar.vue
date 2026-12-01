@@ -401,12 +401,20 @@ const isActiveRoute = (to: string) => {
 }
 
 .app-account-popover__item--logout {
-  color: var(--color-error);
+  color: var(--color-text);
+}
+
+.app-account-popover__item--logout i {
+  color: var(--color-brand);
 }
 
 .app-account-popover__item--logout:hover {
-  background: rgba(220, 38, 38, 0.08);
-  color: var(--color-error);
+  background: rgba(15, 45, 82, 0.06);
+  color: var(--color-brand-strong);
+}
+
+.app-account-popover__item--logout:hover i {
+  color: var(--color-growth-strong);
 }
 
 @media (max-width: 1100px) {

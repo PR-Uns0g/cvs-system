@@ -20,7 +20,7 @@ selfservice:
       ui_url: http://localhost:3000/auth/error
     logout:
       after:
-        default_browser_return_url: http://localhost:3000/auth/login
+        default_browser_return_url: http://localhost:3000/auth/logout
     login:
       ui_url: http://localhost:3000/auth/login
     registration:

@@ -9,15 +9,15 @@ const props = defineProps<{
 
 const isRegistration = computed(() => props.mode === "registration");
 const title = computed(() => isRegistration.value ? "Criar conta" : "Entrar");
-const submitLabel = (node: KratosUiNode) => {
-  if (node.attributes.name === "screen" && node.attributes.value === "previous") {
-    return "Voltar para editar";
-  }
-
-  return isRegistration.value ? "Cadastre-se" : "Entre com sua conta";
-};
 const isPreviousStep = (node: KratosUiNode) =>
-  node.attributes.name === "screen" && node.attributes.value === "previous";
+  node.type === "input"
+  && node.attributes.type === "submit"
+  && node.attributes.name === "screen"
+  && node.attributes.value === "previous";
+const previousStepNode = computed(() => props.flow?.ui.nodes.find(isPreviousStep));
+const submitLabel = computed(() =>
+  isRegistration.value ? "Cadastre-se" : "Entre com sua conta",
+);
 
 const fieldLabel = (node: KratosUiNode) => {
   const labels: Record<string, string> = {
@@ -45,17 +45,18 @@ const fieldLabel = (node: KratosUiNode) => {
 </script>
 
 <template>
-  <section class="login-page">
+  <section class="login-page auth-page">
     <div class="login-card">
       <div class="login-card__brand">
         <AppBrandMark />
         <div>
           <strong>CVS System</strong>
-          <p>Clareza para acompanhar notas, faturamento e relatórios sem fricção.</p>
+          <p>Clareza para acompanhar notas, faturamento e relatórios.</p>
         </div>
       </div>
 
       <div class="login-card__header">
+        <p class="auth-page__eyebrow">{{ isRegistration ? "Criar conta" : "Acessar sistema" }}</p>
         <h1>{{ title }}</h1>
       </div>
 
@@ -76,6 +77,19 @@ const fieldLabel = (node: KratosUiNode) => {
         :action="flow.ui.action"
         :method="flow.ui.method"
       >
+        <button
+          v-if="previousStepNode"
+          type="submit"
+          class="auth-back"
+          :name="previousStepNode.attributes.name"
+          :value="previousStepNode.attributes.value"
+          :disabled="previousStepNode.attributes.disabled"
+          formnovalidate
+        >
+          <i class="pi pi-arrow-left" aria-hidden="true" />
+          <span>Voltar</span>
+        </button>
+
         <p
           v-for="message in flow.ui.messages"
           :key="message.id ?? message.text"
@@ -129,19 +143,18 @@ const fieldLabel = (node: KratosUiNode) => {
           </label>
 
           <button
-            v-else-if="node.type === 'input' && node.attributes.type === 'submit'"
+            v-else-if="
+              node.type === 'input'
+              && node.attributes.type === 'submit'
+              && !isPreviousStep(node)
+            "
             type="submit"
-            :class="[
-              'page-shell__cta',
-              'login-form__submit',
-              { 'page-shell__cta--danger': isPreviousStep(node) },
-            ]"
+            class="page-shell__cta login-form__submit"
             :name="node.attributes.name"
             :value="node.attributes.value"
             :disabled="node.attributes.disabled"
-            :formnovalidate="isPreviousStep(node)"
           >
-            <span>{{ submitLabel(node) }}</span>
+            <span>{{ submitLabel }}</span>
           </button>
         </template>
       </form>
