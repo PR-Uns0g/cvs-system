@@ -135,7 +135,7 @@ const toggleField = (optionId: string) => {
       <p v-else>
         A exportação estará disponível quando o serviço for reconstruído.
       </p>
-      <button type="button" class="page-shell__cta" disabled>
+      <button type="button" class="page-shell__cta page-shell__cta--finance" disabled>
         <i class="pi pi-download" />
         <span>Gerar relatório</span>
       </button>
@@ -146,21 +146,21 @@ const toggleField = (optionId: string) => {
 <style scoped>
 .report-builder {
   display: grid;
-  gap: 1.4rem;
+  gap: var(--space-6);
 }
 
 .report-builder__grid {
   display: grid;
-  gap: 1.25rem;
+  gap: var(--space-4);
 }
 
 .report-builder__block {
   display: grid;
-  gap: 1rem;
-  border: 1px solid rgba(20, 32, 19, 0.06);
-  border-radius: 1.5rem;
-  background: rgba(247, 250, 247, 0.9);
-  padding: 1.15rem;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  padding: var(--space-6);
 }
 
 .report-builder__block h3,
@@ -169,9 +169,15 @@ const toggleField = (optionId: string) => {
   margin: 0;
 }
 
+.report-builder__block h3 {
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
 .report-builder__block-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
@@ -195,16 +201,20 @@ const toggleField = (optionId: string) => {
 .choice-card {
   display: flex;
   align-items: flex-start;
-  gap: 0.85rem;
-  border: 1px solid rgba(20, 32, 19, 0.08);
-  border-radius: 1.25rem;
-  background: #fff;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   cursor: pointer;
-  padding: 1rem;
+  padding: var(--space-4);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
 }
 
 .choice-card input {
   margin-top: 0.2rem;
+  accent-color: var(--color-growth);
 }
 
 .choice-card div {
@@ -223,17 +233,17 @@ const toggleField = (optionId: string) => {
 }
 
 .choice-card.is-selected {
-  border-color: rgba(47, 122, 79, 0.22);
-  background: rgba(47, 122, 79, 0.05);
+  border-color: var(--color-growth);
+  background: rgba(0, 168, 107, 0.08);
 }
 
 .report-builder__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  border-top: 1px solid rgba(20, 32, 19, 0.08);
-  padding-top: 1.2rem;
+  gap: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
 }
 
 .report-builder__footer p {
