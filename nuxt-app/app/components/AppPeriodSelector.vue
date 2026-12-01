@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-type PeriodOption = "90" | "30" | "15" | "7" | "custom";
+type PeriodOption = "all" | "month" | "90" | "30" | "15" | "7" | "quarter" | "year" | "custom";
 
 type PeriodPreset = {
   label: string;
@@ -10,28 +10,42 @@ const props = withDefaults(
   defineProps<{
     disabled?: boolean;
     initialOption?: PeriodOption;
+    availableOptions?: PeriodOption[];
     /** When false, period is only sent after the user changes the selector (e.g. contratantes list-all). */
     emitOnMount?: boolean;
   }>(),
   {
     disabled: false,
     initialOption: "30",
+    availableOptions: () => ["90", "30", "15", "7", "custom"],
     emitOnMount: true,
   },
 );
 
 const emit = defineEmits<{
-  change: [period: { period_start: string; period_end: string; label: string }];
+  change: [period: { period_start: string; period_end: string; label: string } | null];
 }>();
 
-const presetOptions: PeriodPreset[] = [
+const allPresetOptions: PeriodPreset[] = [
+  { label: "Todo o período", value: "all" },
+  { label: "Neste mês", value: "month" },
   { label: "Últimos 90 dias", value: "90" },
   { label: "Últimos 30 dias", value: "30" },
   { label: "Últimos 15 dias", value: "15" },
   { label: "Últimos 7 dias", value: "7" },
+  { label: "Este trimestre", value: "quarter" },
+  { label: "Este ano", value: "year" },
   { label: "Período personalizado", value: "custom" },
 ];
+const calendarPresetLabels = {
+  month: "Neste mês",
+  quarter: "Este trimestre",
+  year: "Este ano",
+} as const;
 
+const presetOptions = computed(() =>
+  allPresetOptions.filter((preset) => props.availableOptions.includes(preset.value)),
+);
 const option = ref<PeriodOption>(props.initialOption);
 const isCustomOpen = ref(false);
 const rootRef = ref<HTMLElement | null>(null);
@@ -77,6 +91,22 @@ const emitPreset = (days: number) => {
   });
 };
 
+const emitCalendarPreset = (selectedOption: "month" | "quarter" | "year") => {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), 0, 1);
+  if (selectedOption === "month") {
+    start.setMonth(today.getMonth(), 1);
+  } else if (selectedOption === "quarter") {
+    start.setMonth(Math.floor(today.getMonth() / 3) * 3, 1);
+  }
+
+  emit("change", {
+    period_start: toLocalDateKey(start),
+    period_end: todayKey(),
+    label: calendarPresetLabels[selectedOption],
+  });
+};
+
 const applyCustom = () => {
   const start = toDateKey(customStart.value);
   const end = toDateKey(customEnd.value);
@@ -96,6 +126,12 @@ const applyCustom = () => {
 };
 
 const onOptionChange = (value: PeriodOption) => {
+  if (value === "all") {
+    isCustomOpen.value = false;
+    emit("change", null);
+    return;
+  }
+
   if (value === "custom") {
     if (!customStart.value) {
       customStart.value = parseDateKey(daysAgoKey(30));
@@ -108,7 +144,11 @@ const onOptionChange = (value: PeriodOption) => {
   }
 
   isCustomOpen.value = false;
-  emitPreset(Number(value));
+  if (value === "month" || value === "quarter" || value === "year") {
+    emitCalendarPreset(value);
+  } else {
+    emitPreset(Number(value));
+  }
 };
 
 const onDocumentPointerDown = (event: PointerEvent) => {
@@ -131,7 +171,13 @@ const onDocumentPointerDown = (event: PointerEvent) => {
 
 onMounted(() => {
   if (props.emitOnMount && option.value !== "custom") {
-    emitPreset(Number(option.value));
+    if (option.value === "all") {
+      emit("change", null);
+    } else if (option.value === "month" || option.value === "quarter" || option.value === "year") {
+      emitCalendarPreset(option.value);
+    } else {
+      emitPreset(Number(option.value));
+    }
   }
   document.addEventListener("pointerdown", onDocumentPointerDown);
 });

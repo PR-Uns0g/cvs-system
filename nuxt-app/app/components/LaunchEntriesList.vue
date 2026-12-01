@@ -7,6 +7,7 @@ const props = defineProps<{
 }>();
 
 const search = ref("");
+const period = ref<{ period_start: string; period_end: string; label: string } | null>(null);
 const currentPage = ref(1);
 const pageSize = 10;
 const expandedDetailsId = ref<string | number | null>(null);
@@ -75,6 +76,7 @@ const recordAmountClasses = (entry: LaunchEntry) => [
 const hasDetails = (entry: LaunchEntry) =>
   Boolean(entry.taxes?.length || entry.description?.trim());
 const hasInvoiceFile = (entry: LaunchEntry) => entry.hasInvoiceFile;
+const periodOptions = ["all", "month", "30", "7", "quarter", "year"] as const;
 const downloadInvoice = async (entry: LaunchEntry) => {
   downloadingEntryId.value = entry.id;
   downloadError.value = "";
@@ -103,21 +105,33 @@ const downloadInvoice = async (entry: LaunchEntry) => {
 
 const filteredEntries = computed(() => {
   const term = search.value.trim().toLowerCase();
-  if (!term) return props.entries;
-  return props.entries.filter((entry) =>
-    [
-      formatDate(entry.date),
-      entry.source,
-      entry.description ?? "",
-      entry.amount,
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(term),
-  );
+  return props.entries.filter((entry) => {
+    if (period.value) {
+      const entryDate = new Date(entry.date);
+      if (Number.isNaN(entryDate.getTime())) return false;
+      const dateKey = entryDate.toISOString().slice(0, 10);
+      if (dateKey < period.value.period_start || dateKey > period.value.period_end) return false;
+    }
+
+    return (
+      !term ||
+      [
+        formatDate(entry.date),
+        entry.source,
+        entry.description ?? "",
+        entry.amount,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(term)
+    );
+  });
 });
 const isSearchEmpty = computed(
-  () => props.entries.length > 0 && filteredEntries.value.length === 0,
+  () =>
+    search.value.trim().length > 0 &&
+    props.entries.length > 0 &&
+    filteredEntries.value.length === 0,
 );
 const totalPages = computed(() => Math.max(1, Math.ceil(filteredEntries.value.length / pageSize)));
 const paginatedEntries = computed(() => {
@@ -136,6 +150,7 @@ const totalTaxes = computed(() =>
 );
 
 watch(search, () => (currentPage.value = 1));
+watch(period, () => (currentPage.value = 1));
 watch(filteredEntries, () => {
   if (currentPage.value > totalPages.value) currentPage.value = totalPages.value;
 });
@@ -166,7 +181,20 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
     placeholder="Pesquise por origem, descrição, data ou valor"
     :count-label="pending ? 'Carregando' : `${filteredEntries.length} registros`"
     stack-at="820"
+    :search-disabled="Boolean(period)"
   >
+    <template #filters>
+      <label class="launch-period-filter">
+        <span>Período</span>
+        <AppPeriodSelector
+          :available-options="[...periodOptions]"
+          initial-option="all"
+          :emit-on-mount="false"
+          :disabled="Boolean(search.trim())"
+          @change="period = $event"
+        />
+      </label>
+    </template>
     <template #results>
       <p v-if="downloadError" class="download-error" role="alert">
         {{ downloadError }}
@@ -185,6 +213,8 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
         :description="
           isSearchEmpty
             ? 'Limpe o filtro ou tente outro termo.'
+            : period
+              ? 'Escolha outro período para consultar os lançamentos.'
             : 'Envie um XML para criar o primeiro lançamento.'
         "
       />
@@ -367,6 +397,17 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   background: rgba(220, 38, 38, 0.08);
   color: var(--color-error);
   padding: var(--space-3) var(--space-4);
+}
+
+.launch-period-filter {
+  display: grid;
+  width: min(15rem, 100%);
+  gap: 0.4rem;
+  color: var(--color-muted);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .record-amount {

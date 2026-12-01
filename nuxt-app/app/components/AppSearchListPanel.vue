@@ -9,6 +9,7 @@ const props = defineProps<{
   countLabel: string;
   modelValue: string;
   stackAt: "820" | "900";
+  searchDisabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -34,6 +35,9 @@ const searchInput = ref<HTMLInputElement | null>(null);
       </div>
 
       <div :class="['table-search', `table-search--stack-${props.stackAt}`]">
+        <div v-if="$slots.filters" class="table-search__filters">
+          <slot name="filters" />
+        </div>
         <div class="mock-field">
           <label class="table-search__label" :for="searchInputId">{{ props.searchLabel }}</label>
           <div class="table-search__input">
@@ -43,12 +47,14 @@ const searchInput = ref<HTMLInputElement | null>(null);
               v-model="searchText"
               class="mock-input"
               :placeholder="props.placeholder"
+              :disabled="props.searchDisabled"
             />
             <button
               type="button"
               class="table-search__button"
               :aria-label="props.searchLabel"
               :title="props.searchLabel"
+              :disabled="props.searchDisabled"
               @click="searchInput?.focus()"
             >
               <i class="pi pi-search" aria-hidden="true" />
@@ -83,6 +89,11 @@ const searchInput = ref<HTMLInputElement | null>(null);
 
 .table-search .mock-field {
   flex: 1;
+}
+
+.table-search__filters {
+  display: flex;
+  gap: 1rem;
 }
 
 .table-search__label {
@@ -121,6 +132,11 @@ const searchInput = ref<HTMLInputElement | null>(null);
   outline-offset: 2px;
 }
 
+.table-search__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .search-list-panel__results {
   padding-top: 1em;
 }
@@ -130,11 +146,19 @@ const searchInput = ref<HTMLInputElement | null>(null);
     align-items: stretch;
     flex-direction: column;
   }
+
+  .table-search__filters {
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 900px) {
   .table-search--stack-900 {
     align-items: stretch;
+    flex-direction: column;
+  }
+
+  .table-search__filters {
     flex-direction: column;
   }
 }
