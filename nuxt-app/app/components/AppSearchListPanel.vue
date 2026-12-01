@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useId } from "vue";
+
 const props = defineProps<{
   eyebrow: string;
   title: string;
@@ -17,6 +19,8 @@ const searchText = computed({
   get: () => props.modelValue,
   set: (value: string) => emit("update:modelValue", value),
 });
+const searchInputId = useId();
+const searchInput = ref<HTMLInputElement | null>(null);
 </script>
 
 <template>
@@ -30,18 +34,32 @@ const searchText = computed({
       </div>
 
       <div :class="['table-search', `table-search--stack-${props.stackAt}`]">
-        <label class="mock-field">
-          <span>{{ props.searchLabel }}</span>
-          <input v-model="searchText" class="mock-input" :placeholder="props.placeholder" />
-        </label>
+        <div class="mock-field">
+          <label class="table-search__label" :for="searchInputId">{{ props.searchLabel }}</label>
+          <div class="table-search__input">
+            <input
+              ref="searchInput"
+              :id="searchInputId"
+              v-model="searchText"
+              class="mock-input"
+              :placeholder="props.placeholder"
+            />
+            <button
+              type="button"
+              class="table-search__button"
+              :aria-label="props.searchLabel"
+              @click="searchInput?.focus()"
+            >
+              <i class="pi pi-search" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="search-list-panel__results">
       <slot name="results" />
     </div>
-    <span class="pill">{{ props.countLabel }}</span>
-
   </section>
 </template>
 
@@ -64,6 +82,42 @@ const searchText = computed({
 
 .table-search .mock-field {
   flex: 1;
+}
+
+.table-search__label {
+  color: var(--color-muted);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table-search__input {
+  display: flex;
+}
+
+.table-search__input .mock-input {
+  min-width: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.table-search__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-left: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-brand);
+  color: #fff;
+  padding: 0 1rem;
+  cursor: pointer;
+}
+
+.table-search__button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 .search-list-panel__results {

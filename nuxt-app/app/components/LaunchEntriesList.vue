@@ -124,6 +124,16 @@ const paginatedEntries = computed(() => {
   const start = (currentPage.value - 1) * pageSize;
   return filteredEntries.value.slice(start, start + pageSize);
 });
+const totalNetAmount = computed(() =>
+  filteredEntries.value.reduce(
+    (total, entry) =>
+      total + (entry.direction === "LOSS" ? -1 : 1) * Math.abs(entry.amount),
+    0,
+  ),
+);
+const totalTaxes = computed(() =>
+  filteredEntries.value.reduce((total, entry) => total + (entry.taxesTotal ?? 0), 0),
+);
 
 watch(search, () => (currentPage.value = 1));
 watch(filteredEntries, () => {
@@ -289,6 +299,22 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
               </tr>
             </template>
           </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="2" scope="row">Totais</th>
+              <td>
+                <span class="table-total__label">Valor líquido</span>
+                <strong class="record-amount">{{ formatCurrency(totalNetAmount) }}</strong>
+              </td>
+              <td>
+                <span class="table-total__label">Impostos</span>
+                <strong class="record-amount record-amount--tax">
+                  {{ formatCurrency(totalTaxes) }}
+                </strong>
+              </td>
+              <td class="table-total__count">{{ filteredEntries.length }} registros</td>
+            </tr>
+          </tfoot>
         </table>
       </div>
   
@@ -353,6 +379,27 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   font-size: 1.08rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+.app-data-table tfoot th,
+.app-data-table tfoot td {
+  border-bottom: 0;
+  background: var(--color-bg);
+  font-weight: 700;
+}
+
+.table-total__label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.table-total__count {
+  text-align: right !important;
+  white-space: nowrap;
 }
 
 .table-action:disabled {
