@@ -190,20 +190,20 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
       />
 
       <div v-else class="table-wrap">
-        <table class="app-data-table">
+        <table class="app-data-table launch-entries-table">
           <thead>
             <tr>
               <th>Data</th>
               <th>Origem / Contratante</th>
-              <th>Valor</th>
-              <th>Impostos (total)</th>
+              <th class="launch-entries-table__numeric-heading">Valor</th>
+              <th class="launch-entries-table__numeric-heading">Impostos (total)</th>
               <th>Ações</th>
             </tr>
           </thead>
           <tbody>
-            <template v-for="entry in paginatedEntries" :key="entry.id">
-              <tr>
-                <td>{{ formatDate(entry.date) }}</td>
+            <template v-for="(entry, entryIndex) in paginatedEntries" :key="entry.id">
+              <tr :class="{ 'launch-entries-table__row--striped': entryIndex % 2 === 1 }">
+                <td class="launch-entries-table__date">{{ formatDate(entry.date) }}</td>
                 <td>{{ entry.source || "—" }}</td>
                 <td>
                   <strong :class="recordAmountClasses(entry)">
@@ -223,16 +223,26 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
                   <button
                     v-if="hasDetails(entry)"
                     type="button"
-                    class="table-action table-action--ghost"
+                    class="table-action table-action--ghost table-action--icon"
+                    :aria-label="expandedDetailsId === entry.id ? 'Ocultar detalhes' : 'Ver detalhes'"
+                    :title="expandedDetailsId === entry.id ? 'Ocultar detalhes' : 'Ver detalhes'"
                     @click="toggleDetails(entry.id)"
                   >
-                    <i :class="expandedDetailsId === entry.id ? 'pi pi-eye-slash' : 'pi pi-eye'" />
-                    <span>Mais</span>
+                    <i
+                      :class="expandedDetailsId === entry.id ? 'pi pi-eye-slash' : 'pi pi-eye'"
+                      aria-hidden="true"
+                    />
                   </button>
                   <button
                     v-if="hasInvoiceFile(entry)"
                     type="button"
-                    class="table-action table-action--ghost"
+                    class="table-action table-action--ghost table-action--icon"
+                    :aria-label="
+                      downloadingEntryId === entry.id ? 'Baixando nota fiscal' : 'Baixar nota fiscal'
+                    "
+                    :title="
+                      downloadingEntryId === entry.id ? 'Baixando nota fiscal' : 'Baixar nota fiscal'
+                    "
                     :disabled="downloadingEntryId === entry.id"
                     @click="downloadInvoice(entry)"
                   >
@@ -242,14 +252,19 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
                           ? 'pi pi-spin pi-spinner'
                           : 'pi pi-download'
                       "
+                      aria-hidden="true"
                     />
-                    <span>
-                      {{ downloadingEntryId === entry.id ? "Baixando..." : "Baixar NF" }}
-                    </span>
                   </button>
-                  <button type="button" class="table-action table-action--danger" disabled>
-                    <i class="pi pi-trash" />
-                  </button>
+                  <span title="Excluir lançamento (indisponível)">
+                    <button
+                      type="button"
+                      class="table-action table-action--danger table-action--icon"
+                      aria-label="Excluir lançamento (indisponível)"
+                      disabled
+                    >
+                      <i class="pi pi-trash" aria-hidden="true" />
+                    </button>
+                  </span>
                 </td>
               </tr>
   
@@ -319,19 +334,26 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
       </div>
   
       <div v-if="!pending && totalPages > 1" class="table-pagination">
-        <button type="button" class="table-action table-action--ghost" :disabled="currentPage === 1" @click="previousPage">
-          <i class="pi pi-angle-left" />
-          <span>Anterior</span>
+        <button
+          type="button"
+          class="table-action table-action--ghost table-action--icon"
+          aria-label="Página anterior"
+          title="Página anterior"
+          :disabled="currentPage === 1"
+          @click="previousPage"
+        >
+          <i class="pi pi-angle-left" aria-hidden="true" />
         </button>
         <strong>Página {{ currentPage }} de {{ totalPages }}</strong>
         <button
           type="button"
-          class="table-action table-action--ghost"
+          class="table-action table-action--ghost table-action--icon"
+          aria-label="Próxima página"
+          title="Próxima página"
           :disabled="currentPage === totalPages"
           @click="nextPage"
         >
-          <span>Próxima</span>
-          <i class="pi pi-angle-right" />
+          <i class="pi pi-angle-right" aria-hidden="true" />
         </button>
       </div>
     </template>
@@ -379,6 +401,55 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   font-size: 1.08rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+.launch-entries-table {
+  border: 1px solid var(--color-border);
+  border-collapse: separate;
+  border-radius: var(--radius-card);
+  border-spacing: 0;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.launch-entries-table thead th {
+  border-bottom: 0;
+  background: var(--color-brand);
+  color: #fff;
+}
+
+.launch-entries-table thead th + th,
+.launch-entries-table tbody td + td,
+.launch-entries-table tfoot td {
+  border-left: 1px solid var(--color-border);
+}
+
+.launch-entries-table .launch-entries-table__numeric-heading {
+  text-align: center;
+}
+
+.launch-entries-table__date {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.launch-entries-table__row--striped td {
+  background: #f8fafc;
+}
+
+.launch-entries-table tbody tr:hover td {
+  background: rgba(15, 45, 82, 0.06);
+}
+
+.table-action--icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.table-actions > span {
+  display: inline-flex;
 }
 
 .app-data-table tfoot th,

@@ -48,6 +48,7 @@ const searchInput = ref<HTMLInputElement | null>(null);
               type="button"
               class="table-search__button"
               :aria-label="props.searchLabel"
+              :title="props.searchLabel"
               @click="searchInput?.focus()"
             >
               <i class="pi pi-search" aria-hidden="true" />
