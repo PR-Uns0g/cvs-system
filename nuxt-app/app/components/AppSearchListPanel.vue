@@ -57,6 +57,20 @@ const toggleFilters = () => {
                 :disabled="isSearchDisabled"
               />
               <button
+                v-if="searchText"
+                type="button"
+                class="table-search__clear-button"
+                aria-label="Limpar busca"
+                title="Limpar busca"
+                :disabled="isSearchDisabled"
+                @click="
+                  searchText = '';
+                  searchInput?.focus();
+                "
+              >
+                <i class="pi pi-times" aria-hidden="true" />
+              </button>
+              <button
                 type="button"
                 class="table-search__button"
                 :aria-label="props.searchLabel"
@@ -198,6 +212,28 @@ const toggleFilters = () => {
   color: #fff;
   padding: 0 1rem;
   cursor: pointer;
+}
+
+.table-search__clear-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-left: 0;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  padding: 0 0.75rem;
+  cursor: pointer;
+}
+
+.table-search__clear-button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.table-search__clear-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .table-search__button:focus-visible {

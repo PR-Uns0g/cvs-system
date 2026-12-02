@@ -51,6 +51,7 @@ type HeaderFilter = "source" | "direction";
 const sourceFilter = ref<Set<string>>(new Set());
 const directionFilter = ref<DirectionFilter>("ALL");
 const openHeaderFilter = ref<HeaderFilter | null>(null);
+const periodSelectorKey = ref(0);
 
 const formatCurrency = (amount: number) => currencyFormatter.format(amount);
 const formatDate = (date: string) => {
@@ -201,6 +202,9 @@ const toggleSource = (source: string) => {
 const toggleHeaderFilter = (filter: HeaderFilter) => {
   openHeaderFilter.value = openHeaderFilter.value === filter ? null : filter;
 };
+const closeHeaderFilter = (filter: HeaderFilter) => {
+  if (openHeaderFilter.value === filter) openHeaderFilter.value = null;
+};
 const amountRange = computed(() =>
   props.entries.reduce(
     (range, entry) => {
@@ -229,6 +233,17 @@ const clampAmount = (value: number) =>
     amountRangeBounds.value.maximum,
     Math.max(amountRangeBounds.value.minimum, value),
   );
+const clearFilters = () => {
+  period.value = null;
+  periodSelectorKey.value += 1;
+  recordType.value = "ALL";
+  valueFilterMode.value = "between";
+  valueFilterThreshold.value = amountRangeBounds.value.minimum;
+  valueFilterMinimum.value = amountRangeBounds.value.minimum;
+  valueFilterMaximum.value = amountRangeBounds.value.maximum;
+  valueFilterTouched.value = false;
+  currentPage.value = 1;
+};
 const updateAmountFilter = (boundary: ValueFilterBoundary, event: Event) => {
   const input = event.target as HTMLInputElement;
   const value = input.valueAsNumber;
@@ -368,11 +383,6 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
     :count-label="pending ? 'Carregando' : `${filteredEntries.length} registros`" stack-at="820"
     :search-disabled="Boolean(period)">
     <template #filters>
-      <label class="launch-period-filter">
-        <span>Período</span>
-        <AppPeriodSelector :available-options="[...periodOptions]" initial-option="all" :emit-on-mount="false"
-          :disabled="Boolean(search.trim())" @change="period = $event" />
-      </label>
       <fieldset class="record-type-filter">
         <legend>Tipo de lançamento</legend>
         <div class="record-type-filter__options">
@@ -384,6 +394,11 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
           </button>
         </div>
       </fieldset>
+      <label class="launch-period-filter">
+        <span>Período</span>
+        <AppPeriodSelector :key="periodSelectorKey" :available-options="[...periodOptions]" initial-option="all"
+          :emit-on-mount="false" :disabled="Boolean(search.trim())" @change="period = $event" />
+      </label>
       <fieldset class="amount-filter" :disabled="pending || !props.entries.length">
         <legend>Valor</legend>
         <div class="amount-filter__header">
@@ -434,86 +449,87 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
           </div>
         </div>
       </fieldset>
+      <div class="launch-filter-actions">
+        <button type="button" class="secondary-action" @click="clearFilters">
+          <i class="pi pi-filter-slash" aria-hidden="true" />
+          <span>Limpar filtros</span>
+        </button>
+      </div>
     </template>
     <template #results>
       <p v-if="downloadError" class="download-error" role="alert">
         {{ downloadError }}
       </p>
-      <AppEmptyState v-if="pending" variant="loading" icon="pi pi-spin pi-spinner" title="Carregando lançamentos..." />
-      <AppEmptyState v-else-if="!filteredEntries.length" :variant="hasNoFilteredEntries ? 'search' : 'void'"
-        icon="pi pi-receipt" :title="hasNoFilteredEntries
-          ? 'Nenhum resultado para os filtros aplicados.'
-          : 'Nenhum lançamento encontrado.'
-          " :description="hasNoFilteredEntries
-            ? 'Ajuste ou limpe os filtros para ver outros lançamentos.'
-            : period
-              ? 'Escolha outro período para consultar os lançamentos.'
-              : 'Envie um XML para criar o primeiro lançamento.'
-            " />
 
-      <div v-else class="table-wrap">
+      <div class="table-wrap">
         <table class="app-data-table launch-entries-table">
           <thead>
             <tr>
               <th>Data</th>
-              <th class="table-heading-filter" :class="{ 'table-heading-filter--open': openHeaderFilter === 'source' }">
+              <th>
                 <div class="table-heading-filter__header">
                   <span>Origem / Contratante</span>
-                  <button type="button" class="table-heading-filter__button"
-                    :class="{ 'table-heading-filter__button--active': sourceFilterActive }"
-                    aria-label="Filtrar por origem ou contratante" title="Filtrar por origem ou contratante"
-                    :aria-expanded="openHeaderFilter === 'source'" @click="toggleHeaderFilter('source')">
-                    <i class="pi pi-filter" aria-hidden="true" />
-                  </button>
-                </div>
-                <div v-if="openHeaderFilter === 'source'" class="table-heading-filter__popover" role="group"
-                  aria-label="Selecionar origens ou contratantes">
-                  <p v-if="sourceFilter.size === 0" class="table-heading-filter__selection-hint">
-                    Nenhuma origem selecionada: todas serão exibidas.
-                  </p>
-                  <div v-if="sourceOptions.length" class="table-heading-filter__source-list">
-                    <label v-for="source in sourceOptions" :key="source" class="table-heading-filter__source-option">
-                      <input type="checkbox" :checked="sourceIsSelected(source)" @change="toggleSource(source)" />
-                      <span>{{ source }}</span>
-                    </label>
-                  </div>
-                  <p v-else class="table-heading-filter__empty">Nenhuma origem disponível.</p>
+                  <LaunchTableHeaderFilter
+                    :open="openHeaderFilter === 'source'"
+                    :active="sourceFilterActive"
+                    :disabled="!filteredEntries.length"
+                    label="Filtrar por origem ou contratante"
+                    popup-label="Selecionar origens ou contratantes"
+                    placement="right"
+                    @toggle="toggleHeaderFilter('source')"
+                    @close="closeHeaderFilter('source')"
+                  >
+                    <p v-if="sourceFilter.size === 0" class="table-heading-filter__selection-hint">
+                      Nenhuma origem selecionada: todas serão exibidas.
+                    </p>
+                    <div v-if="sourceOptions.length" class="table-heading-filter__source-list">
+                      <label v-for="source in sourceOptions" :key="source"
+                        class="table-heading-filter__source-option">
+                        <input type="checkbox" :checked="sourceIsSelected(source)"
+                          @change="toggleSource(source)" />
+                        <span>{{ source }}</span>
+                      </label>
+                    </div>
+                    <p v-else class="table-heading-filter__empty">Nenhuma origem disponível.</p>
+                  </LaunchTableHeaderFilter>
                 </div>
               </th>
-              <th class="launch-entries-table__numeric-heading table-heading-filter table-heading-filter--center"
-                :class="{ 'table-heading-filter--open': openHeaderFilter === 'direction' }">
-                <div class="table-heading-filter__header table-heading-filter__header--center">
+              <th>
+                <div class="table-heading-filter__header">
                   <span>Valor</span>
-                  <button type="button" class="table-heading-filter__button"
-                    :class="{ 'table-heading-filter__button--active': directionFilter !== 'ALL' }"
-                    aria-label="Filtrar ganhos ou perdas" title="Filtrar ganhos ou perdas"
-                    :aria-expanded="openHeaderFilter === 'direction'" @click="toggleHeaderFilter('direction')">
-                    <i class="pi pi-filter" aria-hidden="true" />
-                  </button>
-                </div>
-                <div v-if="openHeaderFilter === 'direction'"
-                  class="table-heading-filter__popover table-heading-filter__popover--right" role="group"
-                  aria-label="Filtrar por ganhos ou perdas">
-                  <button v-for="option in directionFilterOptions" :key="option.value" type="button"
-                    class="table-heading-filter__direction-option" :class="[
-                      `table-heading-filter__direction-option--${option.value.toLowerCase()}`,
-                      {
-                        'table-heading-filter__direction-option--active':
-                          directionFilter === option.value,
-                      },
-                    ]" :aria-pressed="directionFilter === option.value" @click="
-                      directionFilter = option.value;
-                    openHeaderFilter = null;
-                    ">
-                    {{ option.label }}
-                  </button>
+                  <LaunchTableHeaderFilter
+                    :open="openHeaderFilter === 'direction'"
+                    :active="directionFilter !== 'ALL'"
+                    :disabled="!filteredEntries.length"
+                    :tone="directionFilter === 'GAIN' ? 'gain' : directionFilter === 'LOSS' ? 'loss' : 'neutral'"
+                    label="Filtrar ganhos ou perdas"
+                    popup-label="Filtrar por ganhos ou perdas"
+                    placement="right"
+                    compact
+                    @toggle="toggleHeaderFilter('direction')"
+                    @close="closeHeaderFilter('direction')"
+                  >
+                    <button v-for="option in directionFilterOptions" :key="option.value" type="button"
+                      class="table-heading-filter__direction-option" :class="[
+                        `table-heading-filter__direction-option--${option.value.toLowerCase()}`,
+                        {
+                          'table-heading-filter__direction-option--active':
+                            directionFilter === option.value,
+                        },
+                      ]" :aria-pressed="directionFilter === option.value" @click="
+                        directionFilter = option.value;
+                      openHeaderFilter = null;
+                      ">
+                      {{ option.label }}
+                    </button>
+                  </LaunchTableHeaderFilter>
                 </div>
               </th>
-              <th class="launch-entries-table__numeric-heading">Impostos (total)</th>
+              <th>Impostos (total)</th>
               <th>Ações</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody v-if="!pending && filteredEntries.length">
             <template v-for="(entry, entryIndex) in paginatedEntries" :key="entry.id">
               <tr :class="{ 'launch-entries-table__row--striped': entryIndex % 2 === 1 }">
                 <td class="launch-entries-table__date">{{ formatDate(entry.date) }}</td>
@@ -601,7 +617,7 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
               </tr>
             </template>
           </tbody>
-          <tfoot>
+          <tfoot v-if="!pending && filteredEntries.length">
             <tr>
               <th colspan="2" scope="row">Totais</th>
               <td>
@@ -619,6 +635,18 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
           </tfoot>
         </table>
       </div>
+
+      <AppEmptyState v-if="pending" variant="loading" icon="pi pi-spin pi-spinner" title="Carregando lançamentos..." />
+      <AppEmptyState v-else-if="!filteredEntries.length" :variant="hasNoFilteredEntries ? 'search' : 'void'"
+        icon="pi pi-receipt" :title="hasNoFilteredEntries
+          ? 'Nenhum resultado para os filtros aplicados.'
+          : 'Nenhum lançamento encontrado.'
+          " :description="hasNoFilteredEntries
+            ? 'Ajuste ou limpe os filtros para ver outros lançamentos.'
+            : period
+              ? 'Escolha outro período para consultar os lançamentos.'
+              : 'Envie um XML para criar o primeiro lançamento.'
+            " />
 
       <div v-if="!pending && totalPages > 1" class="table-pagination">
         <button type="button" class="table-action table-action--ghost table-action--icon" aria-label="Página anterior"
@@ -653,6 +681,12 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.launch-filter-actions {
+  display: flex;
+  flex: 1 0 100%;
+  justify-content: flex-end;
 }
 
 .record-type-filter {
@@ -858,16 +892,8 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   border-left: 1px solid var(--color-border);
 }
 
-.launch-entries-table .launch-entries-table__numeric-heading {
-  text-align: center;
-}
-
-.table-heading-filter {
-  position: relative;
-}
-
-.table-heading-filter--open {
-  z-index: 10;
+.launch-entries-table thead th {
+  text-align: left;
 }
 
 .table-heading-filter__header {
@@ -875,64 +901,6 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-}
-
-.table-heading-filter__header--center {
-  position: relative;
-  justify-content: center;
-}
-
-.table-heading-filter__header--center .table-heading-filter__button {
-  position: absolute;
-  right: 0;
-}
-
-.table-heading-filter__button {
-  display: inline-flex;
-  width: 1.8rem;
-  height: 1.8rem;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  padding: 0;
-  cursor: pointer;
-}
-
-.table-heading-filter__button:hover,
-.table-heading-filter__button--active {
-  border-color: #fff;
-  background: #fff;
-  color: var(--color-brand);
-}
-
-.table-heading-filter__button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-.table-heading-filter__popover {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 0.45rem);
-  left: 0;
-  width: min(17rem, calc(100vw - 3rem));
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-  color: var(--color-text);
-  padding: 0.75rem;
-  text-align: left;
-}
-
-.table-heading-filter__popover--right {
-  right: 0;
-  left: auto;
-  width: 12rem;
 }
 
 .table-heading-filter__source-list {

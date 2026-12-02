@@ -47,19 +47,6 @@ const toggleRecordForm = () => {
       />
     </section>
 
-    <section
-      v-else-if="!pending && !entries.length"
-      class="panel-card launch-empty-hero"
-    >
-      <AppEmptyState
-        variant="void"
-        stacked
-        icon="pi pi-receipt"
-        title="Nenhum lançamento encontrado."
-        description="Envie um XML ou registre um lançamento manual para começar."
-      />
-    </section>
-
     <LaunchEntriesList v-else :entries="entries" :pending="pending" />
   </AppPageShell>
 </template>
