@@ -89,10 +89,11 @@ const toggleFilters = () => {
             class="table-search__filter-button"
             :aria-expanded="filtersOpen"
             :disabled="searchText.trim().length > 0 && !filtersOpen"
+            :class="{ 'table-search__filter-button--open': filtersOpen }"
             @click="toggleFilters"
           >
-            <i class="pi pi-filter" aria-hidden="true" />
-            <span>{{ filtersOpen ? "Ocultar filtros" : "Abrir filtros" }}</span>
+            <i :class="filtersOpen ? 'pi pi-eye-slash' : 'pi pi-eye'" aria-hidden="true" />
+            <span>{{ filtersOpen ? "Fechar seção de filtros" : "Ver mais filtros" }}</span>
             <i
               :class="filtersOpen ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
               aria-hidden="true"
@@ -135,9 +136,9 @@ const toggleFilters = () => {
 }
 
 .table-search__filters {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -162,6 +163,22 @@ const toggleFilters = () => {
   padding: 0.5rem 0.8rem;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.table-search__filter-button--open {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: #fff;
+}
+
+.table-search__filter-button:not(:disabled):hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: #fff;
 }
 
 .table-search__filter-button:disabled {
@@ -169,6 +186,11 @@ const toggleFilters = () => {
   color: var(--color-muted);
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+.table-search__filter-button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 .table-search__label {
@@ -257,11 +279,19 @@ const toggleFilters = () => {
   .table-search--stack-820 {
     gap: 0.65rem;
   }
+
+  .table-search__filters {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 900px) {
   .table-search--stack-900 {
     gap: 0.65rem;
+  }
+
+  .table-search__filters {
+    grid-template-columns: 1fr;
   }
 }
 </style>

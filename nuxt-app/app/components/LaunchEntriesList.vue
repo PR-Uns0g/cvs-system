@@ -24,7 +24,6 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
 });
 
 type ValueFilterMode = "over" | "under" | "between";
-type ValueFilterBoundary = "threshold" | "minimum" | "maximum";
 
 const valueFilterMode = ref<ValueFilterMode>("between");
 const valueFilterThreshold = ref(0);
@@ -111,6 +110,11 @@ const recordTypeOptions = [
   { label: "Todos", value: "ALL" },
   { label: "Manuais", value: "MANUAL" },
   { label: "Notas fiscais", value: "INVOICE" },
+] as const;
+const valueFilterModeOptions = [
+  { label: "Entre", value: "between" },
+  { label: "Acima de", value: "over" },
+  { label: "Abaixo de", value: "under" },
 ] as const;
 
 const entryMatchesFilters = (entry: LaunchEntry, excludedFilter?: HeaderFilter) => {
@@ -233,7 +237,28 @@ const clampAmount = (value: number) =>
     amountRangeBounds.value.maximum,
     Math.max(amountRangeBounds.value.minimum, value),
   );
-const clearFilters = () => {
+const valueFilterRange = computed<number[]>({
+  get: () => [valueFilterMinimum.value, valueFilterMaximum.value],
+  set: (range) => {
+    const start = range[0];
+    const end = range[1];
+    if (start === undefined || end === undefined) return;
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return;
+
+    valueFilterMinimum.value = clampAmount(Math.min(start, end));
+    valueFilterMaximum.value = clampAmount(Math.max(start, end));
+    valueFilterTouched.value = true;
+  },
+});
+const filtersAtDefault = computed(
+  () =>
+    period.value === null &&
+    recordType.value === "ALL" &&
+    valueFilterMode.value === "between" &&
+    valueFilterMinimum.value === amountRangeBounds.value.minimum &&
+    valueFilterMaximum.value === amountRangeBounds.value.maximum,
+);
+const resetFilters = () => {
   period.value = null;
   periodSelectorKey.value += 1;
   recordType.value = "ALL";
@@ -243,30 +268,6 @@ const clearFilters = () => {
   valueFilterMaximum.value = amountRangeBounds.value.maximum;
   valueFilterTouched.value = false;
   currentPage.value = 1;
-};
-const updateAmountFilter = (boundary: ValueFilterBoundary, event: Event) => {
-  const input = event.target as HTMLInputElement;
-  const value = input.valueAsNumber;
-  if (!Number.isFinite(value)) {
-    const currentValue =
-      boundary === "threshold"
-        ? valueFilterThreshold.value
-        : boundary === "minimum"
-          ? valueFilterMinimum.value
-          : valueFilterMaximum.value;
-    input.value = String(currentValue);
-    return;
-  }
-
-  valueFilterTouched.value = true;
-  const clampedValue = clampAmount(value);
-  if (boundary === "threshold") {
-    valueFilterThreshold.value = clampedValue;
-  } else if (boundary === "minimum") {
-    valueFilterMinimum.value = Math.min(clampedValue, valueFilterMaximum.value);
-  } else {
-    valueFilterMaximum.value = Math.max(clampedValue, valueFilterMinimum.value);
-  }
 };
 const downloadInvoice = async (entry: LaunchEntry) => {
   downloadingEntryId.value = entry.id;
@@ -329,6 +330,11 @@ watch(period, () => (currentPage.value = 1));
 watch(recordType, () => (currentPage.value = 1));
 watch(sourceFilter, () => (currentPage.value = 1));
 watch(directionFilter, () => (currentPage.value = 1));
+watch(valueFilterMode, (mode) => {
+  if (mode === "over") valueFilterThreshold.value = amountRangeBounds.value.minimum;
+  if (mode === "under") valueFilterThreshold.value = amountRangeBounds.value.maximum;
+  if (mode !== "between") valueFilterTouched.value = true;
+});
 watch(
   amountRangeBounds,
   ({ minimum, maximum }) => {
@@ -385,14 +391,11 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
     <template #filters>
       <fieldset class="record-type-filter">
         <legend>Tipo de lançamento</legend>
-        <div class="record-type-filter__options">
-          <button v-for="option in recordTypeOptions" :key="option.value" type="button"
-            class="record-type-filter__option"
-            :class="{ 'record-type-filter__option--active': recordType === option.value }"
-            :aria-pressed="recordType === option.value" @click="recordType = option.value">
-            {{ option.label }}
-          </button>
-        </div>
+        <LaunchFilterTabs
+          v-model="recordType"
+          :options="recordTypeOptions"
+          label="Tipo de lançamento"
+        />
       </fieldset>
       <label class="launch-period-filter">
         <span>Período</span>
@@ -401,16 +404,14 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
       </label>
       <fieldset class="amount-filter" :disabled="pending || !props.entries.length">
         <legend>Valor</legend>
+        <LaunchFilterTabs
+          v-model="valueFilterMode"
+          :options="valueFilterModeOptions"
+          label="Modo de filtro por valor"
+        />
         <div class="amount-filter__header">
-          <label class="amount-filter__mode">
-            <span>Modo</span>
-            <select v-model="valueFilterMode" class="amount-filter__mode-select" @change="valueFilterTouched = true">
-              <option value="between">Entre</option>
-              <option value="over">Acima de</option>
-              <option value="under">Abaixo de</option>
-            </select>
-          </label>
-          <small class="amount-filter__range">
+          <small class="amount-filter__range" aria-live="polite">
+            Faixa disponível:
             {{ formatCurrency(amountRangeBounds.minimum) }}
             a
             {{ formatCurrency(amountRangeBounds.maximum) }}
@@ -418,41 +419,55 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
         </div>
 
         <div class="amount-filter__values">
-          <template v-if="valueFilterMode === 'between'">
-            <div class="amount-filter__value">
-              <span>Mínimo</span>
-              <input type="range" :min="amountRangeBounds.minimum" :max="valueFilterMaximum" step="0.01"
-                :value="valueFilterMinimum" aria-label="Ajustar valor mínimo" :disabled="amountSliderDisabled"
-                @input="updateAmountFilter('minimum', $event)" />
-              <input type="number" :min="amountRangeBounds.minimum" :max="valueFilterMaximum" step="0.01"
-                :value="valueFilterMinimum" aria-label="Valor mínimo" :disabled="amountSliderDisabled"
-                @input="updateAmountFilter('minimum', $event)" />
-            </div>
-            <div class="amount-filter__value">
-              <span>Máximo</span>
-              <input type="range" :min="valueFilterMinimum" :max="amountRangeBounds.maximum" step="0.01"
-                :value="valueFilterMaximum" aria-label="Ajustar valor máximo" :disabled="amountSliderDisabled"
-                @input="updateAmountFilter('maximum', $event)" />
-              <input type="number" :min="valueFilterMinimum" :max="amountRangeBounds.maximum" step="0.01"
-                :value="valueFilterMaximum" aria-label="Valor máximo" :disabled="amountSliderDisabled"
-                @input="updateAmountFilter('maximum', $event)" />
+          <div v-if="amountSliderDisabled" class="amount-filter__empty">
+            Não há valores disponíveis para ajustar.
+          </div>
+          <template v-else-if="valueFilterMode === 'between'">
+            <Slider
+              v-model="valueFilterRange"
+              range
+              :min="amountRangeBounds.minimum"
+              :max="amountRangeBounds.maximum"
+              :step="0.01"
+              :disabled="amountSliderDisabled"
+              aria-label="Intervalo de valores"
+              class="amount-filter__slider"
+            />
+            <div class="amount-filter__selection">
+              <span>Mínimo: {{ formatCurrency(valueFilterMinimum) }}</span>
+              <span>Máximo: {{ formatCurrency(valueFilterMaximum) }}</span>
             </div>
           </template>
-          <div v-else class="amount-filter__value">
-            <span>{{ valueFilterMode === "over" ? "Acima de" : "Abaixo de" }}</span>
-            <input type="range" :min="amountRangeBounds.minimum" :max="amountRangeBounds.maximum" step="0.01"
-              :value="valueFilterThreshold" aria-label="Ajustar valor limite" :disabled="amountSliderDisabled"
-              @input="updateAmountFilter('threshold', $event)" />
-            <input type="number" :min="amountRangeBounds.minimum" :max="amountRangeBounds.maximum" step="0.01"
-              :value="valueFilterThreshold" aria-label="Valor limite" :disabled="amountSliderDisabled"
-              @input="updateAmountFilter('threshold', $event)" />
+          <div v-else class="amount-filter__single">
+            <Slider
+              v-model="valueFilterThreshold"
+              :min="amountRangeBounds.minimum"
+              :max="amountRangeBounds.maximum"
+              :step="0.01"
+              aria-label="Limite do filtro por valor"
+              class="amount-filter__slider"
+              @update:model-value="valueFilterTouched = true"
+            />
+            <div class="amount-filter__selection">
+              <span v-if="valueFilterMode === 'over'">
+                Acima de: {{ formatCurrency(valueFilterThreshold) }}
+              </span>
+              <span v-else>
+                Abaixo de: {{ formatCurrency(valueFilterThreshold) }}
+              </span>
+            </div>
           </div>
         </div>
       </fieldset>
       <div class="launch-filter-actions">
-        <button type="button" class="secondary-action" @click="clearFilters">
-          <i class="pi pi-filter-slash" aria-hidden="true" />
-          <span>Limpar filtros</span>
+        <button
+          type="button"
+          class="secondary-action"
+          :disabled="filtersAtDefault"
+          @click="resetFilters"
+        >
+          <i class="pi pi-refresh" aria-hidden="true" />
+          <span>Redefinir</span>
         </button>
       </div>
     </template>
@@ -469,24 +484,16 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
               <th>
                 <div class="table-heading-filter__header">
                   <span>Origem / Contratante</span>
-                  <LaunchTableHeaderFilter
-                    :open="openHeaderFilter === 'source'"
-                    :active="sourceFilterActive"
-                    :disabled="!filteredEntries.length"
-                    label="Filtrar por origem ou contratante"
-                    popup-label="Selecionar origens ou contratantes"
-                    placement="right"
-                    @toggle="toggleHeaderFilter('source')"
-                    @close="closeHeaderFilter('source')"
-                  >
+                  <LaunchTableHeaderFilter :open="openHeaderFilter === 'source'" :active="sourceFilterActive"
+                    :disabled="!filteredEntries.length" label="Filtrar por origem ou contratante"
+                    popup-label="Selecionar origens ou contratantes" placement="right"
+                    @toggle="toggleHeaderFilter('source')" @close="closeHeaderFilter('source')">
                     <p v-if="sourceFilter.size === 0" class="table-heading-filter__selection-hint">
                       Nenhuma origem selecionada: todas serão exibidas.
                     </p>
                     <div v-if="sourceOptions.length" class="table-heading-filter__source-list">
-                      <label v-for="source in sourceOptions" :key="source"
-                        class="table-heading-filter__source-option">
-                        <input type="checkbox" :checked="sourceIsSelected(source)"
-                          @change="toggleSource(source)" />
+                      <label v-for="source in sourceOptions" :key="source" class="table-heading-filter__source-option">
+                        <input type="checkbox" :checked="sourceIsSelected(source)" @change="toggleSource(source)" />
                         <span>{{ source }}</span>
                       </label>
                     </div>
@@ -497,18 +504,11 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
               <th>
                 <div class="table-heading-filter__header">
                   <span>Valor</span>
-                  <LaunchTableHeaderFilter
-                    :open="openHeaderFilter === 'direction'"
-                    :active="directionFilter !== 'ALL'"
+                  <LaunchTableHeaderFilter :open="openHeaderFilter === 'direction'" :active="directionFilter !== 'ALL'"
                     :disabled="!filteredEntries.length"
                     :tone="directionFilter === 'GAIN' ? 'gain' : directionFilter === 'LOSS' ? 'loss' : 'neutral'"
-                    label="Filtrar ganhos ou perdas"
-                    popup-label="Filtrar por ganhos ou perdas"
-                    placement="right"
-                    compact
-                    @toggle="toggleHeaderFilter('direction')"
-                    @close="closeHeaderFilter('direction')"
-                  >
+                    label="Filtrar ganhos ou perdas" popup-label="Filtrar por ganhos ou perdas" placement="right"
+                    compact @toggle="toggleHeaderFilter('direction')" @close="closeHeaderFilter('direction')">
                     <button v-for="option in directionFilterOptions" :key="option.value" type="button"
                       class="table-heading-filter__direction-option" :class="[
                         `table-heading-filter__direction-option--${option.value.toLowerCase()}`,
@@ -674,7 +674,7 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
 
 .launch-period-filter {
   display: grid;
-  width: min(15rem, 100%);
+  width: 100%;
   gap: 0.4rem;
   color: var(--color-muted);
   font-size: var(--text-micro);
@@ -685,12 +685,22 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
 
 .launch-filter-actions {
   display: flex;
-  flex: 1 0 100%;
+  grid-column: 1 / -1;
   justify-content: flex-end;
+}
+
+.launch-filter-actions .secondary-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.launch-filter-actions .secondary-action:disabled:hover {
+  transform: none;
 }
 
 .record-type-filter {
   display: grid;
+  width: 100%;
   min-width: 0;
   gap: 0.35rem;
   margin: 0;
@@ -707,46 +717,10 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   text-transform: uppercase;
 }
 
-.record-type-filter__options {
-  display: inline-flex;
-  width: fit-content;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-}
-
-.record-type-filter__option {
-  border: 0;
-  border-right: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-muted);
-  padding: 0.45rem 0.7rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.record-type-filter__option:last-child {
-  border-right: 0;
-}
-
-.record-type-filter__option--active {
-  background: var(--color-brand);
-  color: #fff;
-}
-
-.record-type-filter__option:focus-visible {
-  position: relative;
-  z-index: 1;
-  outline: 2px solid var(--color-brand);
-  outline-offset: -2px;
-}
-
 .amount-filter {
   display: grid;
-  width: min(34rem, 100%);
+  width: 100%;
+  grid-column: 1 / -1;
   gap: 0.4rem;
   margin: 0;
   border: 0;
@@ -764,73 +738,68 @@ const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
 
 .amount-filter__header {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.amount-filter__mode {
-  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--color-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.amount-filter__mode-select {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  padding: 0.4rem 0.55rem;
-  font: inherit;
+  gap: 0.75rem;
 }
 
 .amount-filter__range {
   color: var(--color-muted);
   font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .amount-filter__values {
   display: grid;
+  width: 100%;
+  gap: 0.6rem;
+}
+
+.amount-filter__single {
+  display: grid;
   gap: 0.45rem;
 }
 
-.amount-filter__value {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 3.7rem minmax(4rem, 1fr) 6.5rem;
-  gap: 0.5rem;
-  color: var(--color-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
+.amount-filter__slider {
+  width: 100%;
+  margin: 0.5rem 0;
 }
 
-.amount-filter__value input[type="range"] {
-  width: 100%;
-  margin: 0;
-  accent-color: var(--color-brand);
+.amount-filter :deep(.p-slider) {
+  height: 0.45rem;
+  background: var(--color-border);
 }
 
-.amount-filter__value input[type="number"] {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+.amount-filter :deep(.p-slider-range) {
+  background: var(--color-brand);
+}
+
+.amount-filter :deep(.p-slider-handle) {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid var(--color-brand);
   background: var(--color-surface);
-  color: var(--color-text);
-  padding: 0.35rem 0.45rem;
-  font: inherit;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+}
+
+.amount-filter :deep(.p-slider-handle:focus-visible) {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.amount-filter__selection {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.amount-filter__value input:focus-visible,
-.amount-filter__mode-select:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
+.amount-filter__empty {
+  color: var(--color-muted);
+  font-size: 0.85rem;
 }
 
 .amount-filter:disabled {
