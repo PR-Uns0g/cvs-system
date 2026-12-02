@@ -1,9 +1,14 @@
 <template>
-  <img
+  <NuxtImg
     class="brand-mark"
-    src="/branding/logo.png"
+    src="/branding/logo.webp"
     alt="CVS System"
-  >
+    width="600"
+    height="400"
+    format="webp"
+    sizes="(max-width: 600px) 100vw, 300px"
+    :preload="{ fetchPriority: 'high'}"
+  />
 </template>
 
 <style scoped>

@@ -78,7 +78,7 @@ const CvsPreset = definePreset(Aura, {
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: process.env.NODE_ENV !== "production" },
-  modules: ["@primevue/nuxt-module"],
+  modules: ["@primevue/nuxt-module", "@nuxt/image"],
   runtimeConfig: {
     kratosInternalUrl: "http://kratos:4433",
     fileEncryptionKey: "",
