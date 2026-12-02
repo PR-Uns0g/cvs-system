@@ -1,10 +1,6 @@
-export type Contractor = {
-  id: number | string;
-  legalName: string;
-  document: string;
-  email: string;
-  phone: string;
-};
+import type { Models } from "../../prisma/contract";
+
+export type Contractor = Models.public_Contractor;
 
 export type TaxDetail = {
   name: string;

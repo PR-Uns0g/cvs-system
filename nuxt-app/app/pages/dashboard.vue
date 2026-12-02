@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Contractor } from "~/types/domain";
+import { formatCurrency, formatPercentage } from "~/utils/formatters";
 
 type DashboardLaunchPreview = {
   id: string | number;
@@ -13,21 +14,12 @@ type DashboardLaunchPreview = {
 
 useHead({ title: "Dashboard | CVS System" });
 
-const currencyFormatter = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-  maximumFractionDigits: 0,
-});
-const commissionRatioFormatter = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
 const contractors = ref<Contractor[]>([]);
 const selectedContractorId = ref("");
 const isDashboardPending = ref(false);
 const dashboard = {
-  contractorRevenue: currencyFormatter.format(0),
-  myRevenue: currencyFormatter.format(0),
+  contractorRevenue: formatCurrency(0, 0),
+  myRevenue: formatCurrency(0, 0),
   commissionRatio: 0,
   entriesCount: "0",
 };
@@ -86,7 +78,7 @@ const launchCount = computed(() => recentEntries.value.length);
       />
       <AppStatCard
         label="% de Comissão"
-        :value="`${commissionRatioFormatter.format(dashboard.commissionRatio)}%`"
+        :value="formatPercentage(dashboard.commissionRatio, 1)"
         detail="Percentual médio aplicado sobre a receita das notas."
         icon="pi pi-percentage"
       />

@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import type { LaunchEntry, TaxDetail } from "~/types/domain";
+import {
+  formatCurrency,
+  formatDate,
+  formatPercentage,
+} from "~/utils/formatters";
 
 const props = defineProps<{
   entries: LaunchEntry[];
@@ -18,11 +23,6 @@ const expandedDetailsId = ref<string | number | null>(null);
 const downloadingEntryId = ref<string | number | null>(null);
 const downloadError = ref("");
 
-const currencyFormatter = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-});
-
 type ValueFilterMode = "over" | "under" | "between";
 
 const valueFilterMode = ref<ValueFilterMode>("between");
@@ -30,18 +30,6 @@ const valueFilterThreshold = ref(0);
 const valueFilterMinimum = ref(0);
 const valueFilterMaximum = ref(0);
 const valueFilterTouched = ref(false);
-
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-const percentFormatter = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 type AmountEmphasis = "low" | "medium" | "high";
 type DirectionFilter = "ALL" | LaunchEntry["direction"];
@@ -52,11 +40,6 @@ const directionFilter = ref<DirectionFilter>("ALL");
 const openHeaderFilter = ref<HeaderFilter | null>(null);
 const periodSelectorKey = ref(0);
 
-const formatCurrency = (amount: number) => currencyFormatter.format(amount);
-const formatDate = (date: string) => {
-  const parsed = new Date(date);
-  return Number.isNaN(parsed.getTime()) ? "—" : dateFormatter.format(parsed);
-};
 const signedAmount = (entry: LaunchEntry) =>
   (entry.direction === "LOSS" ? -1 : 1) * Math.abs(entry.amount);
 
@@ -65,7 +48,7 @@ const formatRecordAmount = (entry: LaunchEntry) => {
   return `${sign}${formatCurrency(Math.abs(entry.amount))}`;
 };
 const formatRate = (rate: number | null) =>
-  rate === null ? "—" : `${percentFormatter.format(rate)}%`;
+  rate === null ? "—" : formatPercentage(rate);
 
 const amountEmphasisByEntryId = computed(() => {
   const entriesByDirection: Record<LaunchEntry["direction"], LaunchEntry[]> = {
@@ -373,13 +356,13 @@ const nextPage = () => (currentPage.value = Math.min(totalPages.value, currentPa
 const formatTotalRateOverInvoice = (entry: LaunchEntry) => {
   return entry.taxesTotal === undefined || Math.abs(entry.amount) === 0
     ? "—"
-    : `${percentFormatter.format((entry.taxesTotal / Math.abs(entry.amount)) * 100)}%`;
+    : formatPercentage((entry.taxesTotal / Math.abs(entry.amount)) * 100);
 }
 const formatRateOverInvoice = (tax: TaxDetail, amount: number) => {
   const revenue = Math.abs(amount);
   return revenue === 0
     ? "—"
-    : `${percentFormatter.format((tax.amount / revenue) * 100)}%`;
+    : formatPercentage((tax.amount / revenue) * 100);
 };
 </script>
 
