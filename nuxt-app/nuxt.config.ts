@@ -78,7 +78,7 @@ const CvsPreset = definePreset(Aura, {
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: process.env.NODE_ENV !== "production" },
-  modules: ["@primevue/nuxt-module", "@nuxt/image"],
+  modules: ["@primevue/nuxt-module", "@nuxt/image", "@nuxt/fonts"],
   runtimeConfig: {
     kratosInternalUrl: "http://kratos:4433",
     fileEncryptionKey: "",
@@ -93,21 +93,19 @@ export default defineNuxtConfig({
       kratosBrowserUrl: "http://localhost:4433",
     },
   },
-  css: [
-    "@fontsource-variable/inter",
-    "primeicons/primeicons.css",
-    "~/assets/styles/base.css",
-  ],
+  families: [{ name: "Inter", weights: ["100 900"] }],
+  css: ["primeicons/primeicons.css", "~/assets/styles/base.css"],
   app: {
     head: {
       title: "CVS System",
       htmlAttrs: {
-        lang: 'pt-BR'
+        lang: "pt-BR",
       },
       meta: [
         {
           name: "description",
-          content: "Sistema de gestão financeira e notas fiscais para representantes.",
+          content:
+            "Sistema de gestão financeira e notas fiscais para representantes.",
         },
       ],
       link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
