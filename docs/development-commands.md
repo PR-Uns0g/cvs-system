@@ -1,8 +1,8 @@
 # Development command reference
 
-Run these commands from the repository root after configuring `infra/.env`
-as described in the [local setup guide](./setup.md). The commands below use a
-small Bash/Zsh helper so you do not have to repeat the Compose file arguments:
+Run these commands from the repository root after configuring `infra/.env` as described in the [local setup guide](./setup.md). 
+
+> The commands below use a small Bash/Zsh helper so you do not have to repeat the Compose file arguments:
 
 ```sh
 dc() {
