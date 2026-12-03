@@ -98,7 +98,7 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    const date = invoice?.issuedAt ?? record.createdAt;
+    const date = invoice?.issuedAt ?? record.occuredAt;
 
     return {
       id: record.id,

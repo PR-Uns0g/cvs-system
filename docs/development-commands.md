@@ -19,6 +19,8 @@ dc up --build -d
 dc ps
 ```
 
+> `dc` will only work in the root directory of the app, not on any of its children
+
 To build without starting or restarting containers:
 
 ```sh

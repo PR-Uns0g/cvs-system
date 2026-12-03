@@ -71,9 +71,11 @@ export default defineEventHandler(async (event) => {
 
   const source = input.source;
   const description = input.description;
+  const occuredAt = parseManualOccurrenceDate(input.occuredAt);
   if (
     typeof source !== "string" ||
     !source.trim() ||
+    occuredAt === null ||
     (description !== undefined &&
       description !== null &&
       typeof description !== "string")
@@ -82,7 +84,7 @@ export default defineEventHandler(async (event) => {
       status: 400,
       statusText: "Bad Request",
       message:
-        "source must be a non-empty string and description must be a string or null.",
+        "source must be a non-empty string, occuredAt must be a valid date, and description must be a string or null.",
     });
   }
 
@@ -91,6 +93,7 @@ export default defineEventHandler(async (event) => {
     type: input.type,
     amount,
     direction: input.direction,
+    occuredAt,
     description:
       typeof description === "string" ? description.trim() || null : null,
     source: source.trim(),
@@ -324,4 +327,15 @@ function parseManualAmount(value: unknown): string | null {
   if (wholeAmount.length > 8 || Number(amountText) < 0.01) return null;
 
   return `${wholeAmount}.${amountText.slice(decimalPoint + 1)}`;
+}
+
+function parseManualOccurrenceDate(value: unknown): Date | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+    ? date
+    : null;
 }

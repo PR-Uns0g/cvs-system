@@ -7,6 +7,14 @@ const props = defineProps<{
   entries: LaunchEntry[];
 }>();
 
+const todayDate = () => {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
 const emit = defineEmits<{
   submitted: [];
 }>();
@@ -15,6 +23,7 @@ const activeInputMode = ref<"invoice" | "manual">("invoice");
 const selectedFile = shallowRef<File | null>(null);
 const manualForm = reactive({
   amount: "",
+  occuredAt: todayDate(),
   source: "",
   description: "",
   direction: "GAIN" as "GAIN" | "LOSS",
@@ -55,6 +64,7 @@ const showSourceSuggestions = computed(
 
 const resetManualForm = () => {
   manualForm.amount = "";
+  manualForm.occuredAt = todayDate();
   manualForm.source = "";
   manualForm.description = "";
   manualForm.direction = "GAIN";
@@ -175,6 +185,7 @@ const submitManualRecord = () => {
     {
       type: "MANUAL",
       amount,
+      occuredAt: manualForm.occuredAt,
       direction: manualForm.direction,
       source: manualForm.source,
       description: manualForm.description,
@@ -251,6 +262,11 @@ const submitActiveRecord = () =>
           </p>
           <div class="manual-form-grid">
             <label class="mock-field">
+              <span>Data da transação*</span>
+              <input v-model="manualForm.occuredAt" class="mock-input" type="date" required />
+            </label>
+
+            <label class="mock-field">
               <span>Tipo*</span>
               <Select v-model="manualForm.direction" :options="directionOptions" option-label="label"
                 option-value="value" class="app-select manual-type-select" panel-class="app-select-panel" required>
@@ -320,7 +336,7 @@ const submitActiveRecord = () =>
               </div>
             </div>
 
-            <label class="mock-field">
+            <label class="mock-field manual-form-grid__description">
               <span>Descrição</span>
               <textarea v-model.trim="manualForm.description" class="mock-input"
                 placeholder="Ex: Estava em aberto, mas foi pago recentemente. Pagamento feito via PIX." />
@@ -462,6 +478,10 @@ const submitActiveRecord = () =>
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.manual-form-grid__description {
+  grid-column: 1 / -1;
 }
 
 .manual-type-select {

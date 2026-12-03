@@ -312,6 +312,16 @@
                   "kind": "scalar"
                 }
               },
+              "occuredAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "ownerId": {
                 "nullable": false,
                 "type": {
@@ -420,6 +430,9 @@
                 "id": {
                   "column": "id"
                 },
+                "occuredAt": {
+                  "column": "occured_at"
+                },
                 "ownerId": {
                   "column": "owner_id"
                 },
@@ -483,16 +496,6 @@
                 }
               },
               "issuedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "occuredAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -571,9 +574,6 @@
                 },
                 "issuedAt": {
                   "column": "issued_at"
-                },
-                "occuredAt": {
-                  "column": "occured_at"
                 },
                 "recordId": {
                   "column": "record_id"
@@ -819,6 +819,14 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "occured_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "owner_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -961,14 +969,6 @@
                     "precision": 3
                   }
                 },
-                "occured_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
                 "record_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -1069,7 +1069,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "11dc1d04c4e8e9533ceef16172fa263b6a04c93314b7a31ae933b3901a5c25cb"
+    "storageHash": "3965a10df761ce727bd103d87635c8449542426d8f1fb455ebe0d1d7fe701401"
   },
   "execution": {
     "executionHash": "17451fd104612cc8d30b924876b625f506fc97c437cd074e896a6aded783cc9e",

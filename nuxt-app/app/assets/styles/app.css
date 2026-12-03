@@ -207,6 +207,12 @@
   color: var(--color-text);
 }
 
+.table-action--warn {
+  border-color: rgba(178, 111, 25, 0.14);
+  background: rgba(178, 111, 25, 0.08);
+  color: #8e5a0d;
+}
+
 .table-action--danger {
   border-color: rgba(187, 52, 52, 0.14);
   background: rgba(187, 52, 52, 0.08);

@@ -113,6 +113,7 @@ export function extractNfseData(xml: string) {
     financialRecord: {
       amount,
       description: invoice.dps.info.service.details.description.trim(),
+      occuredAt: parseDateOnly(invoice.dps.info.occuredAt, "dCompet"),
     },
     contractor: {
       document,
@@ -123,7 +124,6 @@ export function extractNfseData(xml: string) {
     invoiceMetadata: {
       invoiceExternalId,
       issuedAt: parseDateTime(invoice.dps.info.issuedAt, "dhEmi"),
-      occuredAt: parseDateOnly(invoice.dps.info.occuredAt, "dCompet"),
       issRate,
       issAmount,
       taxes: {

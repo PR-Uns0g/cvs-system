@@ -51,6 +51,7 @@ model FinancialRecord {
   description  String?
   source       String
   contractorId Uuid?                            @map("contractor_id")
+  occuredAt    DateTime                         @map("occured_at")
   createdAt    DateTime                         @default(now()) @onCreate(now()) @map("created_at")
   updatedAt    temporal.UpdatedAt               @map("updated_at")
 
@@ -68,7 +69,6 @@ model InvoiceMetadata {
   invoiceExternalId String                           @unique @map("invoice_external_id")
 
   issuedAt          DateTime                         @map("issued_at")
-  occuredAt         DateTime                         @map("occured_at")
 
   issRate           Decimal(precision: 5, scale: 2)  @map("iss_rate")
   issAmount         Decimal(precision: 10, scale: 2) @map("iss_amount")

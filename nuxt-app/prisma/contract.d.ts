@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'11dc1d04c4e8e9533ceef16172fa263b6a04c93314b7a31ae933b3901a5c25cb'>;
+  StorageHashBase<'3965a10df761ce727bd103d87635c8449542426d8f1fb455ebe0d1d7fe701401'>;
 export type ExecutionHash =
   ExecutionHashBase<'17451fd104612cc8d30b924876b625f506fc97c437cd074e896a6aded783cc9e'>;
 export type ProfileHash =
@@ -377,6 +377,7 @@ export namespace Models {
     description: FieldOutputTypes['public']['FinancialRecord']['description'];
     direction: FieldOutputTypes['public']['FinancialRecord']['direction'];
     id: FieldOutputTypes['public']['FinancialRecord']['id'];
+    occuredAt: FieldOutputTypes['public']['FinancialRecord']['occuredAt'];
     ownerId: FieldOutputTypes['public']['FinancialRecord']['ownerId'];
     source: FieldOutputTypes['public']['FinancialRecord']['source'];
     type: FieldOutputTypes['public']['FinancialRecord']['type'];
@@ -393,7 +394,6 @@ export namespace Models {
     issRate: FieldOutputTypes['public']['InvoiceMetadata']['issRate'];
     issWithheld: FieldOutputTypes['public']['InvoiceMetadata']['issWithheld'];
     issuedAt: FieldOutputTypes['public']['InvoiceMetadata']['issuedAt'];
-    occuredAt: FieldOutputTypes['public']['InvoiceMetadata']['occuredAt'];
     recordId: FieldOutputTypes['public']['InvoiceMetadata']['recordId'];
     sourceFileKey: FieldOutputTypes['public']['InvoiceMetadata']['sourceFileKey'];
     taxes: FieldOutputTypes['public']['InvoiceMetadata']['taxes'];
@@ -583,6 +583,13 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly occured_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly owner_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -691,13 +698,6 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly issued_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly occured_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
@@ -933,6 +933,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly occuredAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly ownerId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -1002,6 +1010,7 @@ type ContractBase = Omit<
                 readonly description: { readonly column: 'description' };
                 readonly direction: { readonly column: 'direction' };
                 readonly id: { readonly column: 'id' };
+                readonly occuredAt: { readonly column: 'occured_at' };
                 readonly ownerId: { readonly column: 'owner_id' };
                 readonly source: { readonly column: 'source' };
                 readonly type: { readonly column: 'type' };
@@ -1040,14 +1049,6 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly issuedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly occuredAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1100,7 +1101,6 @@ type ContractBase = Omit<
                 readonly issRate: { readonly column: 'iss_rate' };
                 readonly issWithheld: { readonly column: 'iss_withheld' };
                 readonly issuedAt: { readonly column: 'issued_at' };
-                readonly occuredAt: { readonly column: 'occured_at' };
                 readonly recordId: { readonly column: 'record_id' };
                 readonly sourceFileKey: { readonly column: 'source_file_key' };
                 readonly taxes: { readonly column: 'taxes' };

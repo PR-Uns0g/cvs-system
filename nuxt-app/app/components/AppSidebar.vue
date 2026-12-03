@@ -83,12 +83,7 @@ const isActiveRoute = (to: string) => {
 </script>
 
 <template>
-  <button
-    type="button"
-    class="app-sidebar-toggle"
-    aria-label="Abrir menu principal"
-    @click="isMenuOpen = !isMenuOpen"
-  >
+  <button type="button" class="app-sidebar-toggle" aria-label="Abrir menu principal" @click="isMenuOpen = !isMenuOpen">
     <i class="pi pi-bars" />
   </button>
 
@@ -102,13 +97,8 @@ const isActiveRoute = (to: string) => {
       </NuxtLink>
 
       <nav class="app-nav" aria-label="Navegação principal">
-        <NuxtLink
-          v-for="item in navigationItems"
-          :key="item.to"
-          :to="item.to"
-          :class="['app-nav__link', { 'is-active': isActiveRoute(item.to) }]"
-          @click="closeMenu"
-        >
+        <NuxtLink v-for="item in navigationItems" :key="item.to" :to="item.to"
+          :class="['app-nav__link', { 'is-active': isActiveRoute(item.to) }]" @click="closeMenu">
           <span class="app-nav__icon">
             <i :class="item.icon" />
           </span>
@@ -121,15 +111,9 @@ const isActiveRoute = (to: string) => {
       </nav>
 
       <div ref="accountMenu" class="app-user-menu">
-        <button
-          type="button"
-          class="app-user-trigger"
-          aria-label="Abrir opções da conta"
-          aria-haspopup="true"
-          :aria-expanded="isAccountMenuOpen"
-          aria-controls="app-account-menu"
-          @click="isAccountMenuOpen = !isAccountMenuOpen"
-        >
+        <button type="button" class="app-user-trigger" aria-label="Abrir opções da conta" aria-haspopup="true"
+          :aria-expanded="isAccountMenuOpen" aria-controls="app-account-menu"
+          @click="isAccountMenuOpen = !isAccountMenuOpen">
           <span class="app-user-trigger__avatar" aria-hidden="true">
             {{ accountInitial }}
           </span>
@@ -140,12 +124,7 @@ const isActiveRoute = (to: string) => {
           </span>
         </button>
 
-        <div
-          v-if="isAccountMenuOpen"
-          id="app-account-menu"
-          class="app-account-popover"
-          aria-label="Opções da conta"
-        >
+        <div v-if="isAccountMenuOpen" id="app-account-menu" class="app-account-popover" aria-label="Opções da conta">
           <NuxtLink to="/settings" class="app-account-popover__item" @click="closeMenu">
             <i class="pi pi-cog" aria-hidden="true" />
             <span>Configurações</span>
@@ -400,21 +379,15 @@ const isActiveRoute = (to: string) => {
   color: var(--color-brand-strong);
 }
 
-.app-account-popover__item--logout {
-  color: var(--color-text);
-}
-
-.app-account-popover__item--logout i {
-  color: var(--color-brand);
+.app-account-popover__item--logout,
+.app-account-popover__item--logout i,
+.app-account-popover__item--logout:hover,
+.app-account-popover__item--logout:hover i {
+  color: var(--color-error);
 }
 
 .app-account-popover__item--logout:hover {
-  background: rgba(15, 45, 82, 0.06);
-  color: var(--color-brand-strong);
-}
-
-.app-account-popover__item--logout:hover i {
-  color: var(--color-growth-strong);
+  background: rgba(220, 38, 38, 0.08);
 }
 
 @media (max-width: 1100px) {

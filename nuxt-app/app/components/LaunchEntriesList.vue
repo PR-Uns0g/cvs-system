@@ -599,6 +599,12 @@ const nextPage = () => (currentPage.value = Math.min(totalPages.value, currentPa
                       : 'pi pi-download'
                       " aria-hidden="true" />
                   </button>
+                  <span title="Editar lançamento (indisponível)">
+                    <button type="button" class="table-action table-action--warn table-action--icon"
+                      aria-label="Editar lançamento (indisponível)" disabled>
+                      <i class="pi pi-pencil" aria-hidden="true" />
+                    </button>
+                  </span>
                   <span title="Excluir lançamento (indisponível)">
                     <button type="button" class="table-action table-action--danger table-action--icon"
                       aria-label="Excluir lançamento (indisponível)" disabled>
@@ -619,7 +625,7 @@ const nextPage = () => (currentPage.value = Math.min(totalPages.value, currentPa
             <tr>
               <th colspan="2" scope="row">Totais</th>
               <td>
-                <span class="table-total__label">Valor líquido</span>
+                <span class="table-total__label">Valor acumulado</span>
                 <strong class="record-amount">{{ formatCurrency(totalNetAmount) }}</strong>
               </td>
               <td>
