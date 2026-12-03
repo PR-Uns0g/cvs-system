@@ -35,7 +35,7 @@ const toggleRecordForm = () => {
       </div>
     </template>
 
-    <LaunchRecordForm :visible="showRecordForm" @submitted="refresh" />
+    <LaunchRecordForm :visible="showRecordForm" :entries="entries" @submitted="refresh" />
 
     <section v-if="error" class="panel-card launch-empty-hero">
       <AppEmptyState

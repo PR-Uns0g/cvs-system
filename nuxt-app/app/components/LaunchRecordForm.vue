@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import type { LaunchEntry } from "~/types/domain";
+import { maskBrazilianCurrency } from "~/utils/masks";
+
 const props = defineProps<{
   visible: boolean;
+  entries: LaunchEntry[];
 }>();
 
 const emit = defineEmits<{
@@ -15,17 +19,46 @@ const manualForm = reactive({
   description: "",
   direction: "GAIN" as "GAIN" | "LOSS",
 });
+const directionOptions: { label: string; value: "GAIN" | "LOSS" }[] = [
+  { label: "Ganho", value: "GAIN" },
+  { label: "Perda", value: "LOSS" },
+];
+const directionLabel = (value: unknown) =>
+  directionOptions.find((option) => option.value === value)?.label ?? "";
+const directionTone = (value: unknown) => (value === "LOSS" ? "loss" : "gain");
 const invoiceFileInput = ref<HTMLInputElement | null>(null);
 const submitting = ref(false);
 const submissionError = ref("");
 const submissionMessage = ref("");
+const sourceInputFocused = ref(false);
+const activeSourceSuggestionIndex = ref(-1);
 const fileName = computed(() => selectedFile.value?.name || "Selecione o XML da nota");
+const sourceSuggestions = computed(() => {
+  const query = manualForm.source.trim().toLocaleLowerCase("pt-BR");
+  if (!query) return [];
+
+  const sources = new Map<string, string>();
+  for (const entry of props.entries) {
+    if (entry.type !== "MANUAL" || !entry.source.trim()) continue;
+    const source = entry.source.trim();
+    const key = source.toLocaleLowerCase("pt-BR");
+    if (key.includes(query) && !sources.has(key)) {
+      sources.set(key, source);
+    }
+    if (sources.size === 5) break;
+  }
+  return [...sources.values()];
+});
+const showSourceSuggestions = computed(
+  () => sourceInputFocused.value && sourceSuggestions.value.length > 0,
+);
 
 const resetManualForm = () => {
   manualForm.amount = "";
   manualForm.source = "";
   manualForm.description = "";
   manualForm.direction = "GAIN";
+  activeSourceSuggestionIndex.value = -1;
 };
 
 const resetInvoiceFile = () => {
@@ -46,7 +79,7 @@ const handleCreateFileChange = (event: Event) => {
 };
 
 const submitRecord = async (
-  body: Record<string, string> | Blob,
+  body: Record<string, string | number> | Blob,
   mode: "invoice" | "manual",
 ) => {
   submitting.value = true;
@@ -76,17 +109,79 @@ const submitRecord = async (
   }
 };
 
-const submitManualRecord = () =>
-  submitRecord(
+const parseManualAmount = (value: string): number | null => {
+  const trimmed = value.trim();
+  const hasComma = trimmed.includes(",");
+  const normalized = hasComma
+    ? trimmed.replace(/\./g, "").replace(",", ".")
+    : trimmed.replace(/\./g, "");
+  const isValid = hasComma
+    ? /^(?:\d+|\d{1,3}(?:\.\d{3})+),\d{1,2}$/.test(trimmed)
+    : /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(trimmed);
+  if (!isValid) return null;
+
+  const amount = Number(normalized);
+  return Number.isFinite(amount) ? amount : null;
+};
+
+const handleManualAmountInput = (event: Event) => {
+  const inputEvent = event as InputEvent;
+  const input = inputEvent.target as HTMLInputElement;
+  const result = maskBrazilianCurrency(input.value, {
+    caretPosition: input.selectionStart ?? input.value.length,
+    previousValue: manualForm.amount,
+    inputType: inputEvent.inputType,
+    inputData: inputEvent.data,
+  });
+
+  manualForm.amount = result.value;
+  input.value = result.value;
+  nextTick(() => input.setSelectionRange(result.caretPosition, result.caretPosition));
+};
+
+const selectSourceSuggestion = (source: string) => {
+  manualForm.source = source;
+  sourceInputFocused.value = false;
+  activeSourceSuggestionIndex.value = -1;
+};
+
+const handleSourceEnter = (event: KeyboardEvent) => {
+  if (!showSourceSuggestions.value || activeSourceSuggestionIndex.value < 0) return;
+  const source = sourceSuggestions.value[activeSourceSuggestionIndex.value];
+  if (!source) return;
+
+  event.preventDefault();
+  selectSourceSuggestion(source);
+};
+
+const moveSourceSuggestion = (direction: -1 | 1) => {
+  if (!showSourceSuggestions.value) return;
+  const lastIndex = sourceSuggestions.value.length - 1;
+  activeSourceSuggestionIndex.value = Math.max(
+    0,
+    Math.min(lastIndex, activeSourceSuggestionIndex.value + direction),
+  );
+};
+
+const submitManualRecord = () => {
+  const amount = parseManualAmount(manualForm.amount);
+  if (amount === null || amount < 0.01 || amount > 99_999_999.99) {
+    submissionMessage.value = "";
+    submissionError.value = "Informe um valor válido entre R$ 0,01 e R$ 99.999.999,99.";
+    return;
+  }
+
+  return submitRecord(
     {
       type: "MANUAL",
-      amount: manualForm.amount,
+      amount,
       direction: manualForm.direction,
       source: manualForm.source,
       description: manualForm.description,
     },
     "manual",
   );
+};
 
 const submitInvoiceRecord = async () => {
   if (!selectedFile.value) {
@@ -152,28 +247,78 @@ const submitActiveRecord = () =>
 
         <div v-else class="record-mode-panel">
           <p class="launch-form-hint">
-            Informe os dados do lançamento manual. Não há contratante associado.
+            Informe os dados do registro manual. Não há contratante associado nesse tipo de transação.
           </p>
           <div class="manual-form-grid">
             <label class="mock-field">
               <span>Tipo*</span>
-              <select v-model="manualForm.direction" class="mock-input" required>
-                <option value="GAIN">Ganho</option>
-                <option value="LOSS">Perda</option>
-              </select>
+              <Select v-model="manualForm.direction" :options="directionOptions" option-label="label"
+                option-value="value" class="app-select manual-type-select" panel-class="app-select-panel" required>
+                <template #value="{ value }">
+                  <span class="manual-type-select__choice"
+                    :class="`manual-type-select__choice--${directionTone(value)}`">
+                    <span class="manual-type-select__indicator" aria-hidden="true">
+                      <i class="pi"
+                        :class="directionTone(value) === 'gain'
+                          ? 'pi-plus manual-type-select__icon--gain'
+                          : 'pi-minus manual-type-select__icon--loss'"></i>
+                    </span>
+                    {{ directionLabel(value) }}
+                  </span>
+                </template>
+                <template #option="{ option }">
+                  <span class="manual-type-select__choice"
+                    :class="`manual-type-select__choice--${directionTone(option.value)}`">
+                    <span class="manual-type-select__indicator" aria-hidden="true">
+                      <i class="pi"
+                        :class="directionTone(option.value) === 'gain'
+                          ? 'pi-plus manual-type-select__icon--gain'
+                          : 'pi-minus manual-type-select__icon--loss'"></i>
+                    </span>
+                    {{ option.label }}
+                  </span>
+                </template>
+              </Select>
             </label>
 
             <label class="mock-field">
               <span>Valor*</span>
-              <input v-model.trim="manualForm.amount" class="mock-input" type="number" min="0.01" step="0.01"
-                inputmode="decimal" required />
+              <div class="currency-input" :class="{ 'currency-input--loss': manualForm.direction === 'LOSS' }">
+                <span v-if="manualForm.direction === 'LOSS'" class="currency-input__minus" aria-hidden="true">
+                  <i class="pi pi-minus"></i>
+                </span>
+                <span class="currency-input__prefix" aria-hidden="true">R$</span>
+                <input :value="manualForm.amount" class="mock-input currency-input__control" type="text"
+                  inputmode="decimal" autocomplete="off" required @input="handleManualAmountInput" />
+              </div>
             </label>
 
-            <label class="mock-field">
-              <span>Origem*</span>
-              <input v-model.trim="manualForm.source" class="mock-input" type="text" required
-                placeholder="Ex: dívida com fulano, pagamento de ciclano..." />
-            </label>
+            <div class="mock-field">
+              <label class="manual-field-label" for="manual-source">Origem*</label>
+              <div class="source-autocomplete">
+                <input id="manual-source" v-model.trim="manualForm.source" class="mock-input" type="text" required
+                  placeholder="Ex: dívida com fulano, pagamento de ciclano..." role="combobox" aria-autocomplete="list"
+                  aria-controls="manual-source-suggestions" :aria-expanded="showSourceSuggestions"
+                  :aria-activedescendant="activeSourceSuggestionIndex >= 0
+                    ? `manual-source-suggestion-${activeSourceSuggestionIndex}`
+                    : undefined" @focus="sourceInputFocused = true" @blur="sourceInputFocused = false"
+                  @input="sourceInputFocused = true; activeSourceSuggestionIndex = -1"
+                  @keydown.down.prevent="moveSourceSuggestion(1)" @keydown.up.prevent="moveSourceSuggestion(-1)"
+                  @keydown.esc.prevent="sourceInputFocused = false; activeSourceSuggestionIndex = -1"
+                  @keydown.enter="handleSourceEnter" />
+                <div v-if="showSourceSuggestions" id="manual-source-suggestions" class="source-autocomplete__list"
+                  role="listbox">
+                  <button v-for="(source, index) in sourceSuggestions" :id="`manual-source-suggestion-${index}`"
+                    :key="source" type="button" class="source-autocomplete__option" role="option"
+                    :aria-selected="index === activeSourceSuggestionIndex"
+                    :class="{ 'source-autocomplete__option--active': index === activeSourceSuggestionIndex }"
+                    @pointerdown.prevent="selectSourceSuggestion(source)"
+                    @mouseenter="activeSourceSuggestionIndex = index">
+                    {{ source }}
+                  </button>
+                </div>
+              </div>
+            </div>
 
             <label class="mock-field">
               <span>Descrição</span>
@@ -201,14 +346,12 @@ const submitActiveRecord = () =>
       </form>
     </Transition>
 
-    <p 
-      v-if="submissionError || submissionMessage" 
-      class="launch-form-message"
+    <p v-if="submissionError || submissionMessage" class="launch-form-message"
       :class="{ 'launch-form-message--error': submissionError, 'launch-form-message--success': submissionMessage }"
       :role="submissionError ? 'alert' : 'status'">
       <i class="pi" :class="{ 'pi-exclamation-circle': submissionError, 'pi-check-circle': submissionMessage }"
         aria-hidden="true" />
-      {{ submissionError ?? submissionMessage }}
+      {{ submissionError || submissionMessage }}
     </p>
   </div>
 </template>
@@ -319,6 +462,142 @@ const submitActiveRecord = () =>
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.manual-type-select {
+  width: 100%;
+}
+
+.manual-type-select__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.manual-type-select__choice--gain {
+  color: var(--color-growth-strong);
+}
+
+.manual-type-select__choice--loss {
+  color: var(--color-error);
+}
+
+.manual-type-select__icon--gain {
+  color: var(--color-growth-strong);
+}
+
+.manual-type-select__icon--loss {
+  color: var(--color-error);
+}
+
+.manual-type-select__indicator {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.manual-type-select__choice--gain .manual-type-select__indicator {
+  background: rgba(22, 163, 74, 0.1);
+}
+
+.manual-type-select__choice--loss .manual-type-select__indicator {
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.currency-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  padding: 0 1rem;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.currency-input:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(15, 45, 82, 0.12);
+}
+
+.currency-input__prefix,
+.currency-input__minus {
+  flex: 0 0 auto;
+  color: var(--color-muted);
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+.currency-input__minus {
+  color: var(--color-error);
+}
+
+.currency-input__control {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0.85rem 0;
+  text-align: right;
+}
+
+.currency-input__control:focus {
+  outline: none;
+}
+
+.manual-field-label {
+  color: var(--color-muted);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.source-autocomplete {
+  position: relative;
+}
+
+.source-autocomplete__list {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  left: 0;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
+.source-autocomplete__option {
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.source-autocomplete__option:hover,
+.source-autocomplete__option--active {
+  background: var(--color-bg);
+  color: var(--color-brand-strong);
+}
+
+.source-autocomplete__option:focus-visible {
+  outline: 2px solid var(--color-brand-strong);
+  outline-offset: -2px;
 }
 
 .launch-form-message {
