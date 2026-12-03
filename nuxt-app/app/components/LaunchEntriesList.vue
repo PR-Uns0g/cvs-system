@@ -226,6 +226,51 @@ const valueFilterRange = computed<number[]>({
     valueFilterTouched.value = true;
   },
 });
+const updateAmountInput = (
+  event: Event,
+  currentValue: number,
+  updateValue: (value: number) => void,
+  minimum: number,
+  maximum: number,
+) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+
+  const value = Number(target.value);
+  if (!target.value.trim() || !Number.isFinite(value)) {
+    target.value = String(currentValue);
+    return;
+  }
+
+  const clampedValue = Math.min(maximum, Math.max(minimum, clampAmount(value)));
+  updateValue(clampedValue);
+  target.value = String(clampedValue);
+  valueFilterTouched.value = true;
+};
+const updateValueFilterMinimum = (event: Event) =>
+  updateAmountInput(
+    event,
+    valueFilterMinimum.value,
+    (value) => (valueFilterMinimum.value = value),
+    amountRangeBounds.value.minimum,
+    valueFilterMaximum.value,
+  );
+const updateValueFilterMaximum = (event: Event) =>
+  updateAmountInput(
+    event,
+    valueFilterMaximum.value,
+    (value) => (valueFilterMaximum.value = value),
+    valueFilterMinimum.value,
+    amountRangeBounds.value.maximum,
+  );
+const updateValueFilterThreshold = (event: Event) =>
+  updateAmountInput(
+    event,
+    valueFilterThreshold.value,
+    (value) => (valueFilterThreshold.value = value),
+    amountRangeBounds.value.minimum,
+    amountRangeBounds.value.maximum,
+  );
 const filtersAtDefault = computed(
   () =>
     period.value === null &&
@@ -399,8 +444,30 @@ const nextPage = () => (currentPage.value = Math.min(totalPages.value, currentPa
               class="amount-filter__slider"
             />
             <div class="amount-filter__selection">
-              <span>Mínimo: {{ formatCurrency(valueFilterMinimum) }}</span>
-              <span>Máximo: {{ formatCurrency(valueFilterMaximum) }}</span>
+              <label class="amount-filter__input">
+                <span>Mínimo</span>
+                <input
+                  type="number"
+                  :value="valueFilterMinimum"
+                  :min="amountRangeBounds.minimum"
+                  :max="valueFilterMaximum"
+                  step="0.01"
+                  aria-label="Valor mínimo"
+                  @change="updateValueFilterMinimum"
+                />
+              </label>
+              <label class="amount-filter__input">
+                <span>Máximo</span>
+                <input
+                  type="number"
+                  :value="valueFilterMaximum"
+                  :min="valueFilterMinimum"
+                  :max="amountRangeBounds.maximum"
+                  step="0.01"
+                  aria-label="Valor máximo"
+                  @change="updateValueFilterMaximum"
+                />
+              </label>
             </div>
           </template>
           <div v-else class="amount-filter__single">
@@ -413,14 +480,18 @@ const nextPage = () => (currentPage.value = Math.min(totalPages.value, currentPa
               class="amount-filter__slider"
               @update:model-value="valueFilterTouched = true"
             />
-            <div class="amount-filter__selection">
-              <span v-if="valueFilterMode === 'over'">
-                Acima de: {{ formatCurrency(valueFilterThreshold) }}
-              </span>
-              <span v-else>
-                Abaixo de: {{ formatCurrency(valueFilterThreshold) }}
-              </span>
-            </div>
+            <label class="amount-filter__input amount-filter__input--single">
+              <span>{{ valueFilterMode === "over" ? "Acima de" : "Abaixo de" }}</span>
+              <input
+                type="number"
+                :value="valueFilterThreshold"
+                :min="amountRangeBounds.minimum"
+                :max="amountRangeBounds.maximum"
+                step="0.01"
+                :aria-label="valueFilterMode === 'over' ? 'Limite mínimo' : 'Limite máximo'"
+                @change="updateValueFilterThreshold"
+              />
+            </label>
           </div>
         </div>
       </fieldset>
@@ -717,10 +788,38 @@ const nextPage = () => (currentPage.value = Math.min(totalPages.value, currentPa
   display: flex;
   justify-content: space-between;
   gap: 1rem;
+}
+
+.amount-filter__input {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.25rem;
   color: var(--color-muted);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
+}
+
+.amount-filter__input input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control, 0.4rem);
+  padding: 0.35rem 0.45rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
+}
+
+.amount-filter__input input:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.amount-filter__input--single {
+  max-width: 14rem;
 }
 
 .amount-filter__empty {
