@@ -15,10 +15,25 @@ const manualForm = reactive({
   description: "",
   direction: "GAIN" as "GAIN" | "LOSS",
 });
+const invoiceFileInput = ref<HTMLInputElement | null>(null);
 const submitting = ref(false);
 const submissionError = ref("");
 const submissionMessage = ref("");
 const fileName = computed(() => selectedFile.value?.name || "Selecione o XML da nota");
+
+const resetManualForm = () => {
+  manualForm.amount = "";
+  manualForm.source = "";
+  manualForm.description = "";
+  manualForm.direction = "GAIN";
+};
+
+const resetInvoiceFile = () => {
+  selectedFile.value = null;
+  if (invoiceFileInput.value) {
+    invoiceFileInput.value.value = "";
+  }
+};
 
 const setActiveInputMode = (mode: "invoice" | "manual") => {
   activeInputMode.value = mode;
@@ -30,7 +45,10 @@ const handleCreateFileChange = (event: Event) => {
   selectedFile.value = (event.target as HTMLInputElement).files?.[0] || null;
 };
 
-const submitRecord = async (body: Record<string, string> | Blob) => {
+const submitRecord = async (
+  body: Record<string, string> | Blob,
+  mode: "invoice" | "manual",
+) => {
   submitting.value = true;
   submissionError.value = "";
   submissionMessage.value = "";
@@ -40,24 +58,35 @@ const submitRecord = async (body: Record<string, string> | Blob) => {
       method: "POST",
       body,
     });
-    submissionMessage.value = "Solicitação enviada.";
+    submissionMessage.value = "Lançamento criado com sucesso.";
+    if (mode === "manual") {
+      resetManualForm();
+    }
     emit("submitted");
-  } catch (error) {
+  } catch {
     submissionError.value =
-      error instanceof Error ? error.message : "Não foi possível enviar o lançamento.";
+      mode === "invoice"
+        ? "Não foi possível enviar o XML ou criar o lançamento. Verifique o arquivo e tente novamente."
+        : "Não foi possível criar o lançamento. Verifique os dados e tente novamente.";
   } finally {
+    if (mode === "invoice") {
+      resetInvoiceFile();
+    }
     submitting.value = false;
   }
 };
 
 const submitManualRecord = () =>
-  submitRecord({
-    type: "MANUAL",
-    amount: manualForm.amount,
-    direction: manualForm.direction,
-    source: manualForm.source,
-    description: manualForm.description,
-  });
+  submitRecord(
+    {
+      type: "MANUAL",
+      amount: manualForm.amount,
+      direction: manualForm.direction,
+      source: manualForm.source,
+      description: manualForm.description,
+    },
+    "manual",
+  );
 
 const submitInvoiceRecord = async () => {
   if (!selectedFile.value) {
@@ -70,7 +99,10 @@ const submitInvoiceRecord = async () => {
     return;
   }
 
-  await submitRecord(new Blob([selectedFile.value], { type: "application/xml" }));
+  await submitRecord(
+    new Blob([selectedFile.value], { type: "application/xml" }),
+    "invoice",
+  );
 };
 
 const submitActiveRecord = () =>
@@ -80,55 +112,38 @@ const submitActiveRecord = () =>
 <template>
   <div>
     <Transition name="expand-fade">
-      <form
-        v-if="props.visible"
-        class="panel-card launch-form-card"
-        @submit.prevent="submitActiveRecord"
-      >
+      <form v-if="props.visible" class="panel-card launch-form-card" @submit.prevent="submitActiveRecord">
         <div class="record-mode-tabs" role="group" aria-label="Modo de cadastro">
-          <button
-            type="button"
-            class="record-mode-tabs__tab"
+          <button type="button" class="record-mode-tabs__tab"
             :class="{ 'record-mode-tabs__tab--active': activeInputMode === 'invoice' }"
-            :aria-pressed="activeInputMode === 'invoice'"
-            @click="setActiveInputMode('invoice')"
-          >
+            :aria-pressed="activeInputMode === 'invoice'" @click="setActiveInputMode('invoice')">
             <i class="pi pi-upload" />
             <span>Enviar XML</span>
           </button>
-          <button
-            type="button"
-            class="record-mode-tabs__tab"
+          <button type="button" class="record-mode-tabs__tab"
             :class="{ 'record-mode-tabs__tab--active': activeInputMode === 'manual' }"
-            :aria-pressed="activeInputMode === 'manual'"
-            @click="setActiveInputMode('manual')"
-          >
+            :aria-pressed="activeInputMode === 'manual'" @click="setActiveInputMode('manual')">
             <i class="pi pi-pencil" />
-            <span>Preencher manualmente</span>
+            <span>Registro manual</span>
           </button>
         </div>
 
         <div class="section-header">
           <div>
             <p class="section-header__eyebrow">Novo lançamento</p>
-            <h2>{{ activeInputMode === "invoice" ? "Importação da nota" : "Cadastro manual" }}</h2>
+            <h2>{{ activeInputMode === "invoice" ? "Escanear nota fiscal" : "Cadastro manual" }}</h2>
           </div>
         </div>
 
         <div v-if="activeInputMode === 'invoice'" class="record-mode-panel">
           <p class="launch-form-hint">
-            Envie o XML da nota. A origem será definida automaticamente como “nf”.
-          </p>
+            Envie o XML da sua nota fiscal para criar um novo registro de lançamento no sistema</p>
           <div class="launch-form-layout">
-            <label class="upload-dropzone upload-dropzone--input">
-              <input
-                type="file"
-                accept=".xml,application/xml,text/xml"
-                required
-                hidden
-                @change="handleCreateFileChange"
-              />
-              <i class="pi pi-file-arrow-up" />
+            <label class="upload-dropzone upload-dropzone--input"
+              :class="{ 'upload-dropzone--selected': selectedFile }">
+              <input ref="invoiceFileInput" type="file" accept=".xml,application/xml,text/xml" required hidden
+                @change="handleCreateFileChange" />
+              <i :class="selectedFile ? 'pi pi-check-circle' : 'pi pi-file-arrow-up'" aria-hidden="true" />
               <strong>{{ fileName }}</strong>
               <p>Clique para selecionar o XML da nota.</p>
             </label>
@@ -143,52 +158,34 @@ const submitActiveRecord = () =>
             <label class="mock-field">
               <span>Tipo*</span>
               <select v-model="manualForm.direction" class="mock-input" required>
-                <option value="GAIN">Entrada</option>
-                <option value="LOSS">Saída</option>
+                <option value="GAIN">Ganho</option>
+                <option value="LOSS">Perda</option>
               </select>
             </label>
 
             <label class="mock-field">
               <span>Valor*</span>
-              <input
-                v-model.trim="manualForm.amount"
-                class="mock-input"
-                type="number"
-                min="0.01"
-                step="0.01"
-                inputmode="decimal"
-                required
-              />
+              <input v-model.trim="manualForm.amount" class="mock-input" type="number" min="0.01" step="0.01"
+                inputmode="decimal" required />
             </label>
 
             <label class="mock-field">
               <span>Origem*</span>
-              <input
-                v-model.trim="manualForm.source"
-                class="mock-input"
-                type="text"
-                required
-                placeholder="Ex: dívida, pagamento, familiar, etc."
-              />
+              <input v-model.trim="manualForm.source" class="mock-input" type="text" required
+                placeholder="Ex: dívida com fulano, pagamento de ciclano..." />
             </label>
 
             <label class="mock-field">
               <span>Descrição</span>
-              <textarea
-                v-model.trim="manualForm.description"
-                class="mock-input"
-                placeholder="Pagamento recebido pelo fulano de tal"
-              />
+              <textarea v-model.trim="manualForm.description" class="mock-input"
+                placeholder="Ex: Estava em aberto, mas foi pago recentemente. Pagamento feito via PIX." />
             </label>
           </div>
         </div>
 
         <div class="form-actions">
-          <button
-            type="submit"
-            class="page-shell__cta page-shell__cta--finance"
-            :disabled="submitting || (activeInputMode === 'invoice' && !selectedFile)"
-          >
+          <button type="submit" class="page-shell__cta page-shell__cta--finance"
+            :disabled="submitting || (activeInputMode === 'invoice' && !selectedFile)">
             <i class="pi pi-check" />
             <span>
               {{
@@ -204,15 +201,14 @@ const submitActiveRecord = () =>
       </form>
     </Transition>
 
-    <p v-if="submissionError" class="launch-form-message launch-form-message--error" role="alert">
-      {{ submissionError }}
-    </p>
-    <p
-      v-if="submissionMessage"
-      class="launch-form-message launch-form-message--success"
-      role="status"
-    >
-      {{ submissionMessage }}
+    <p 
+      v-if="submissionError || submissionMessage" 
+      class="launch-form-message"
+      :class="{ 'launch-form-message--error': submissionError, 'launch-form-message--success': submissionMessage }"
+      :role="submissionError ? 'alert' : 'status'">
+      <i class="pi" :class="{ 'pi-exclamation-circle': submissionError, 'pi-check-circle': submissionMessage }"
+        aria-hidden="true" />
+      {{ submissionError ?? submissionMessage }}
     </p>
   </div>
 </template>
@@ -230,9 +226,29 @@ const submitActiveRecord = () =>
   padding: var(--space-8);
 }
 
+.upload-dropzone--input {
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.upload-dropzone--input:hover {
+  border-color: var(--color-brand);
+}
+
+.upload-dropzone--selected {
+  border-color: var(--color-success);
+  background: rgba(16, 185, 129, 0.08);
+}
+
 .upload-dropzone i {
   font-size: 2rem;
   color: var(--color-brand);
+}
+
+.upload-dropzone--selected i {
+  color: var(--color-success);
 }
 
 .upload-dropzone strong,
@@ -306,10 +322,20 @@ const submitActiveRecord = () =>
 }
 
 .launch-form-message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
   margin: 0;
+  margin-top: var(--space-4);
+  font-size: 0.95rem;
   border-radius: var(--radius-sm);
   padding: var(--space-3) var(--space-4);
   color: var(--color-brand-strong);
+}
+
+.launch-form-message i {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
 }
 
 .launch-form-message--error {
@@ -319,10 +345,6 @@ const submitActiveRecord = () =>
 
 .launch-form-message--success {
   background: rgba(16, 185, 129, 0.1);
-}
-
-.upload-dropzone--input {
-  cursor: pointer;
 }
 
 .expand-fade-enter-active,
@@ -349,6 +371,7 @@ const submitActiveRecord = () =>
 }
 
 @media (max-width: 1100px) {
+
   .launch-form-layout,
   .manual-form-grid {
     grid-template-columns: 1fr;

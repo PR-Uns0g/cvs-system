@@ -111,8 +111,8 @@ const entryMatchesFilters = (entry: LaunchEntry, excludedFilter?: HeaderFilter) 
   }
 
   const amount = signedAmount(entry);
-  if (valueFilterMode.value === "over" && amount <= valueFilterThreshold.value) return false;
-  if (valueFilterMode.value === "under" && amount >= valueFilterThreshold.value) return false;
+  if (valueFilterMode.value === "over" && amount < valueFilterThreshold.value) return false;
+  if (valueFilterMode.value === "under" && amount > valueFilterThreshold.value) return false;
   if (
     valueFilterMode.value === "between" &&
     (amount < valueFilterMinimum.value || amount > valueFilterMaximum.value)
@@ -226,6 +226,7 @@ const valueFilterRange = computed<number[]>({
     valueFilterTouched.value = true;
   },
 });
+
 const updateAmountInput = (
   event: Event,
   currentValue: number,
