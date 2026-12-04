@@ -583,34 +583,50 @@ const nextPage = () => (currentPage.value = Math.min(totalPages.value, currentPa
                   <span v-else>—</span>
                 </td>
                 <td class="table-actions">
-                  <button v-if="hasDetails(entry)" type="button"
-                    class="table-action table-action--ghost table-action--icon"
-                    :aria-label="expandedDetailsId === entry.id ? 'Ocultar detalhes' : 'Ver detalhes'"
-                    :title="expandedDetailsId === entry.id ? 'Ocultar detalhes' : 'Ver detalhes'"
-                    @click="toggleDetails(entry.id)">
-                    <i :class="expandedDetailsId === entry.id ? 'pi pi-eye-slash' : 'pi pi-eye'" aria-hidden="true" />
-                  </button>
-                  <button v-if="hasInvoiceFile(entry)" type="button"
-                    class="table-action table-action--ghost table-action--icon" :aria-label="downloadingEntryId === entry.id ? 'Baixando nota fiscal' : 'Baixar nota fiscal'
-                      " :title="downloadingEntryId === entry.id ? 'Baixando nota fiscal' : 'Baixar nota fiscal'
-                        " :disabled="downloadingEntryId === entry.id" @click="downloadInvoice(entry)">
-                    <i :class="downloadingEntryId === entry.id
-                      ? 'pi pi-spin pi-spinner'
-                      : 'pi pi-download'
-                      " aria-hidden="true" />
-                  </button>
-                  <span title="Editar lançamento (indisponível)">
+                  <AppTooltip
+                    v-if="hasDetails(entry)"
+                    :text="expandedDetailsId === entry.id ? 'Ocultar detalhes' : 'Ver detalhes'"
+                  >
+                    <button
+                      type="button"
+                      class="table-action table-action--ghost table-action--icon"
+                      :aria-label="expandedDetailsId === entry.id ? 'Ocultar detalhes' : 'Ver detalhes'"
+                      :title="expandedDetailsId === entry.id ? 'Ocultar detalhes' : 'Ver detalhes'"
+                      @click="toggleDetails(entry.id)"
+                    >
+                      <i :class="expandedDetailsId === entry.id ? 'pi pi-eye-slash' : 'pi pi-eye'" aria-hidden="true" />
+                    </button>
+                  </AppTooltip>
+                  <AppTooltip
+                    v-if="hasInvoiceFile(entry)"
+                    :text="downloadingEntryId === entry.id ? 'Baixando nota fiscal' : 'Baixar nota fiscal'"
+                  >
+                    <button
+                      type="button"
+                      class="table-action table-action--ghost table-action--icon"
+                      :aria-label="downloadingEntryId === entry.id ? 'Baixando nota fiscal' : 'Baixar nota fiscal'"
+                      :title="downloadingEntryId === entry.id ? 'Baixando nota fiscal' : 'Baixar nota fiscal'"
+                      :disabled="downloadingEntryId === entry.id"
+                      @click="downloadInvoice(entry)"
+                    >
+                      <i
+                        :class="downloadingEntryId === entry.id ? 'pi pi-spin pi-spinner' : 'pi pi-download'"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </AppTooltip>
+                  <AppTooltip text="Editar lançamento (indisponível)">
                     <button type="button" class="table-action table-action--warn table-action--icon"
-                      aria-label="Editar lançamento (indisponível)" disabled>
+                      aria-label="Editar lançamento (indisponível)" title="Editar lançamento (indisponível)" disabled>
                       <i class="pi pi-pencil" aria-hidden="true" />
                     </button>
-                  </span>
-                  <span title="Excluir lançamento (indisponível)">
+                  </AppTooltip>
+                  <AppTooltip text="Excluir lançamento (indisponível)">
                     <button type="button" class="table-action table-action--danger table-action--icon"
-                      aria-label="Excluir lançamento (indisponível)" disabled>
+                      aria-label="Excluir lançamento (indisponível)" title="Excluir lançamento (indisponível)" disabled>
                       <i class="pi pi-trash" aria-hidden="true" />
                     </button>
-                  </span>
+                  </AppTooltip>
                 </td>
               </tr>
 
