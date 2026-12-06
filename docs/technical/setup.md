@@ -77,7 +77,7 @@ dc ps
 dc down
 ```
 
-`dc down` by itself keeps named volumes. To remove volumes, add `-v` at the end of the command.
+> `dc down` by itself keeps named volumes. To remove volumes, add `-v` at the end of the command.
 
 **Removing volumes or pruning Docker data can permanently delete local PostgreSQL and MinIO data.**
 
@@ -90,14 +90,20 @@ dc down
     > The app and Kratos browser API are routed through Caddy with automatically managed HTTPS certificates.
 
     > MinIO and PostgreSQL are not exposed publicly.
+- Remove `.env.prod.examples` from `infra/` directory 
+- Change the `infra/.env.prod` file to read-only permissions **when you're sure the values are right**
 
-From the repository root, start the production stack with:
+  ```bash
+    sudo chown <root_user_name> ./infra/.env.prod 
+    sudo chmod 400 ./infra/.env.prod
+  ```
+  > You may do the same with docker-compose
+- From the repository root, start the production stack with:
+  ```sh
+  dc up --build -d # or the longer docker compose version
+  ```
 
-```sh
-dc up --build -d # or the longer docker compose version
-```
-
-Allow inbound TCP ports 80 and 443 (and UDP 443 for HTTP/3) through the server firewall.
+> Allow inbound TCP ports 80 and 443 (and UDP 443 for HTTP/3) through the server firewall.
 
 > Keep `infra/.env.prod` private and backed up securely.
 

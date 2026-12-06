@@ -1,6 +1,6 @@
 {
   "name": "cvs_frontend",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alphaV2.0",
   "type": "module",
   "private": true,
   "engines": {
