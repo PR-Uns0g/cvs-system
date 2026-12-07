@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'3965a10df761ce727bd103d87635c8449542426d8f1fb455ebe0d1d7fe701401'>;
+  StorageHashBase<'24034f77da7a97e178ef4b0879639200455d7942bab22be8d53ccb8f7c59dc1f'>;
 export type ExecutionHash =
-  ExecutionHashBase<'17451fd104612cc8d30b924876b625f506fc97c437cd074e896a6aded783cc9e'>;
+  ExecutionHashBase<'41892f4c847f65239e5dc3ce92ddbf6f881c992f8365ff85bf6989a23dea09d3'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -288,11 +288,34 @@ type FieldTypeOverrides = {
           readonly input: 'ACTIVE' | 'SUSPENDED';
         };
       };
-      readonly FinancialRecord: {
-        readonly direction: { readonly output: 'GAIN' | 'LOSS'; readonly input: 'GAIN' | 'LOSS' };
+      readonly Attachment: {
         readonly type: {
-          readonly output: 'MANUAL' | 'INVOICE';
-          readonly input: 'MANUAL' | 'INVOICE';
+          readonly output: 'CONTRACTOR_XML' | 'GOVERNMENT_XML' | 'OTHER';
+          readonly input: 'CONTRACTOR_XML' | 'GOVERNMENT_XML' | 'OTHER';
+        };
+      };
+      readonly Expense: {
+        readonly category: {
+          readonly output:
+            | 'TAX'
+            | 'ACCOUNTANT'
+            | 'LOAN'
+            | 'DEBT'
+            | 'INSURANCE'
+            | 'RENT'
+            | 'SALARY'
+            | 'UTILITIES'
+            | 'OTHER';
+          readonly input:
+            | 'TAX'
+            | 'ACCOUNTANT'
+            | 'LOAN'
+            | 'DEBT'
+            | 'INSURANCE'
+            | 'RENT'
+            | 'SALARY'
+            | 'UTILITIES'
+            | 'OTHER';
         };
       };
     };
@@ -326,11 +349,34 @@ type ColumnTypeOverrides = {
         readonly input: 'ACTIVE' | 'SUSPENDED';
       };
     };
-    readonly financial_records: {
-      readonly direction: { readonly output: 'GAIN' | 'LOSS'; readonly input: 'GAIN' | 'LOSS' };
+    readonly attachments: {
       readonly type: {
-        readonly output: 'MANUAL' | 'INVOICE';
-        readonly input: 'MANUAL' | 'INVOICE';
+        readonly output: 'CONTRACTOR_XML' | 'GOVERNMENT_XML' | 'OTHER';
+        readonly input: 'CONTRACTOR_XML' | 'GOVERNMENT_XML' | 'OTHER';
+      };
+    };
+    readonly expenses: {
+      readonly category: {
+        readonly output:
+          | 'TAX'
+          | 'ACCOUNTANT'
+          | 'LOAN'
+          | 'DEBT'
+          | 'INSURANCE'
+          | 'RENT'
+          | 'SALARY'
+          | 'UTILITIES'
+          | 'OTHER';
+        readonly input:
+          | 'TAX'
+          | 'ACCOUNTANT'
+          | 'LOAN'
+          | 'DEBT'
+          | 'INSURANCE'
+          | 'RENT'
+          | 'SALARY'
+          | 'UTILITIES'
+          | 'OTHER';
       };
     };
   };
@@ -358,7 +404,42 @@ export namespace Models {
     role: FieldOutputTypes['public']['AppUser']['role'];
     status: FieldOutputTypes['public']['AppUser']['status'];
     updatedAt: FieldOutputTypes['public']['AppUser']['updatedAt'];
-    readonly [RelationKeys]?: never;
+    bonuses: public_Bonus[];
+    documents: public_Attachment[];
+    expenses: public_Expense[];
+    receivables: public_Receivable[];
+    revenues: public_Revenue[];
+    readonly [RelationKeys]?: 'bonuses' | 'documents' | 'expenses' | 'receivables' | 'revenues';
+  };
+  export type public_Attachment = {
+    createdAt: FieldOutputTypes['public']['Attachment']['createdAt'];
+    externalId: FieldOutputTypes['public']['Attachment']['externalId'];
+    extra: FieldOutputTypes['public']['Attachment']['extra'];
+    id: FieldOutputTypes['public']['Attachment']['id'];
+    issuedAt: FieldOutputTypes['public']['Attachment']['issuedAt'];
+    ownerId: FieldOutputTypes['public']['Attachment']['ownerId'];
+    sourceFileKey: FieldOutputTypes['public']['Attachment']['sourceFileKey'];
+    taxes: FieldOutputTypes['public']['Attachment']['taxes'];
+    type: FieldOutputTypes['public']['Attachment']['type'];
+    uploadedAt: FieldOutputTypes['public']['Attachment']['uploadedAt'];
+    expenses: public_Expense[];
+    owner: public_AppUser;
+    receivables: public_Receivable[];
+    readonly [RelationKeys]?: 'expenses' | 'owner' | 'receivables';
+  };
+  export type public_Bonus = {
+    amount: FieldOutputTypes['public']['Bonus']['amount'];
+    contractorId: FieldOutputTypes['public']['Bonus']['contractorId'];
+    createdAt: FieldOutputTypes['public']['Bonus']['createdAt'];
+    description: FieldOutputTypes['public']['Bonus']['description'];
+    expectedDate: FieldOutputTypes['public']['Bonus']['expectedDate'];
+    id: FieldOutputTypes['public']['Bonus']['id'];
+    ownerId: FieldOutputTypes['public']['Bonus']['ownerId'];
+    receivedDate: FieldOutputTypes['public']['Bonus']['receivedDate'];
+    updatedAt: FieldOutputTypes['public']['Bonus']['updatedAt'];
+    contractor: public_Contractor;
+    owner: public_AppUser;
+    readonly [RelationKeys]?: 'contractor' | 'owner';
   };
   export type public_Contractor = {
     createdAt: FieldOutputTypes['public']['Contractor']['createdAt'];
@@ -368,47 +449,83 @@ export namespace Models {
     legalName: FieldOutputTypes['public']['Contractor']['legalName'];
     phone: FieldOutputTypes['public']['Contractor']['phone'];
     updatedAt: FieldOutputTypes['public']['Contractor']['updatedAt'];
-    readonly [RelationKeys]?: never;
+    bonuses: public_Bonus[];
+    receivables: public_Receivable[];
+    revenues: public_Revenue[];
+    readonly [RelationKeys]?: 'bonuses' | 'receivables' | 'revenues';
   };
-  export type public_FinancialRecord = {
-    amount: FieldOutputTypes['public']['FinancialRecord']['amount'];
-    contractorId: FieldOutputTypes['public']['FinancialRecord']['contractorId'];
-    createdAt: FieldOutputTypes['public']['FinancialRecord']['createdAt'];
-    description: FieldOutputTypes['public']['FinancialRecord']['description'];
-    direction: FieldOutputTypes['public']['FinancialRecord']['direction'];
-    id: FieldOutputTypes['public']['FinancialRecord']['id'];
-    occuredAt: FieldOutputTypes['public']['FinancialRecord']['occuredAt'];
-    ownerId: FieldOutputTypes['public']['FinancialRecord']['ownerId'];
-    source: FieldOutputTypes['public']['FinancialRecord']['source'];
-    type: FieldOutputTypes['public']['FinancialRecord']['type'];
-    updatedAt: FieldOutputTypes['public']['FinancialRecord']['updatedAt'];
-    contractor: public_Contractor | null;
-    invoice: public_InvoiceMetadata | null;
+  export type public_Expense = {
+    amount: FieldOutputTypes['public']['Expense']['amount'];
+    attachmentId: FieldOutputTypes['public']['Expense']['attachmentId'];
+    category: FieldOutputTypes['public']['Expense']['category'];
+    createdAt: FieldOutputTypes['public']['Expense']['createdAt'];
+    description: FieldOutputTypes['public']['Expense']['description'];
+    dueDate: FieldOutputTypes['public']['Expense']['dueDate'];
+    id: FieldOutputTypes['public']['Expense']['id'];
+    installmentNumber: FieldOutputTypes['public']['Expense']['installmentNumber'];
+    installmentPlanId: FieldOutputTypes['public']['Expense']['installmentPlanId'];
+    ownerId: FieldOutputTypes['public']['Expense']['ownerId'];
+    paidDate: FieldOutputTypes['public']['Expense']['paidDate'];
+    updatedAt: FieldOutputTypes['public']['Expense']['updatedAt'];
+    attachment: public_Attachment | null;
+    installmentPlan: public_InstallmentPlan | null;
     owner: public_AppUser;
-    readonly [RelationKeys]?: 'contractor' | 'invoice' | 'owner';
+    readonly [RelationKeys]?: 'attachment' | 'installmentPlan' | 'owner';
   };
-  export type public_InvoiceMetadata = {
-    extra: FieldOutputTypes['public']['InvoiceMetadata']['extra'];
-    invoiceExternalId: FieldOutputTypes['public']['InvoiceMetadata']['invoiceExternalId'];
-    issAmount: FieldOutputTypes['public']['InvoiceMetadata']['issAmount'];
-    issRate: FieldOutputTypes['public']['InvoiceMetadata']['issRate'];
-    issWithheld: FieldOutputTypes['public']['InvoiceMetadata']['issWithheld'];
-    issuedAt: FieldOutputTypes['public']['InvoiceMetadata']['issuedAt'];
-    recordId: FieldOutputTypes['public']['InvoiceMetadata']['recordId'];
-    sourceFileKey: FieldOutputTypes['public']['InvoiceMetadata']['sourceFileKey'];
-    taxes: FieldOutputTypes['public']['InvoiceMetadata']['taxes'];
-    uploadedAt: FieldOutputTypes['public']['InvoiceMetadata']['uploadedAt'];
-    record: public_FinancialRecord;
-    readonly [RelationKeys]?: 'record';
+  export type public_InstallmentPlan = {
+    createdAt: FieldOutputTypes['public']['InstallmentPlan']['createdAt'];
+    description: FieldOutputTypes['public']['InstallmentPlan']['description'];
+    id: FieldOutputTypes['public']['InstallmentPlan']['id'];
+    installmentCount: FieldOutputTypes['public']['InstallmentPlan']['installmentCount'];
+    ownerId: FieldOutputTypes['public']['InstallmentPlan']['ownerId'];
+    startDate: FieldOutputTypes['public']['InstallmentPlan']['startDate'];
+    totalAmount: FieldOutputTypes['public']['InstallmentPlan']['totalAmount'];
+    updatedAt: FieldOutputTypes['public']['InstallmentPlan']['updatedAt'];
+    installments: public_Expense[];
+    owner: public_AppUser;
+    readonly [RelationKeys]?: 'installments' | 'owner';
+  };
+  export type public_Receivable = {
+    amount: FieldOutputTypes['public']['Receivable']['amount'];
+    attachmentId: FieldOutputTypes['public']['Receivable']['attachmentId'];
+    cancelledAt: FieldOutputTypes['public']['Receivable']['cancelledAt'];
+    contractorId: FieldOutputTypes['public']['Receivable']['contractorId'];
+    createdAt: FieldOutputTypes['public']['Receivable']['createdAt'];
+    description: FieldOutputTypes['public']['Receivable']['description'];
+    expectedDate: FieldOutputTypes['public']['Receivable']['expectedDate'];
+    id: FieldOutputTypes['public']['Receivable']['id'];
+    ownerId: FieldOutputTypes['public']['Receivable']['ownerId'];
+    receivedDate: FieldOutputTypes['public']['Receivable']['receivedDate'];
+    updatedAt: FieldOutputTypes['public']['Receivable']['updatedAt'];
+    attachment: public_Attachment | null;
+    contractor: public_Contractor;
+    owner: public_AppUser;
+    readonly [RelationKeys]?: 'attachment' | 'contractor' | 'owner';
+  };
+  export type public_Revenue = {
+    contractorId: FieldOutputTypes['public']['Revenue']['contractorId'];
+    createdAt: FieldOutputTypes['public']['Revenue']['createdAt'];
+    id: FieldOutputTypes['public']['Revenue']['id'];
+    ownerId: FieldOutputTypes['public']['Revenue']['ownerId'];
+    period: FieldOutputTypes['public']['Revenue']['period'];
+    soldAmount: FieldOutputTypes['public']['Revenue']['soldAmount'];
+    updatedAt: FieldOutputTypes['public']['Revenue']['updatedAt'];
+    contractor: public_Contractor;
+    owner: public_AppUser;
+    readonly [RelationKeys]?: 'contractor' | 'owner';
   };
 }
 
 export declare const models: {
   public: {
     AppUser: Models.public_AppUser;
+    Attachment: Models.public_Attachment;
+    Bonus: Models.public_Bonus;
     Contractor: Models.public_Contractor;
-    FinancialRecord: Models.public_FinancialRecord;
-    InvoiceMetadata: Models.public_InvoiceMetadata;
+    Expense: Models.public_Expense;
+    InstallmentPlan: Models.public_InstallmentPlan;
+    Receivable: Models.public_Receivable;
+    Revenue: Models.public_Revenue;
   };
 };
 
@@ -485,6 +602,205 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly attachments: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly external_id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly extra: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly issued_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly owner_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly source_file_key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly taxes: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly uploaded_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['source_file_key'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'attachments_owner_id_idx_ade9f347';
+                  readonly prefix: 'attachments_owner_id_idx';
+                  readonly columns: readonly ['owner_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'attachments';
+                    readonly columns: readonly ['owner_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly bonuses: {
+              columns: {
+                readonly amount: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly contractor_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expected_date: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly owner_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly received_date: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'bonuses_contractor_id_idx_3efce6ab';
+                  readonly prefix: 'bonuses_contractor_id_idx';
+                  readonly columns: readonly ['contractor_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'bonuses_owner_id_idx_ade9f347';
+                  readonly prefix: 'bonuses_owner_id_idx';
+                  readonly columns: readonly ['owner_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bonuses';
+                    readonly columns: readonly ['owner_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bonuses';
+                    readonly columns: readonly ['contractor_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'contractors';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly contractors: {
               columns: {
                 readonly created_at: {
@@ -538,19 +854,25 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly financial_records: {
+            readonly expenses: {
               columns: {
                 readonly amount: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
                   readonly nullable: false;
-                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
                   readonly many: false;
                 };
-                readonly contractor_id: {
+                readonly attachment_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly created_at: {
@@ -567,14 +889,11 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly direction: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                readonly due_date: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'GAIN'>;
-                  };
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly id: {
@@ -583,11 +902,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly occured_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
+                readonly installment_number: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly installment_plan_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly owner_id: {
@@ -596,20 +920,11 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly source: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly type: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'MANUAL'>;
-                  };
+                readonly paid_date: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly updated_at: {
@@ -624,15 +939,45 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'financial_records_contractor_id_idx_3efce6ab';
-                  readonly prefix: 'financial_records_contractor_id_idx';
-                  readonly columns: readonly ['contractor_id'];
+                  readonly name: 'expenses_attachment_id_idx_8d3efab3';
+                  readonly prefix: 'expenses_attachment_id_idx';
+                  readonly columns: readonly ['attachment_id'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'financial_records_owner_id_idx_ade9f347';
-                  readonly prefix: 'financial_records_owner_id_idx';
+                  readonly name: 'expenses_category_idx_f2600f8e';
+                  readonly prefix: 'expenses_category_idx';
+                  readonly columns: readonly ['category'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'expenses_due_date_idx_3bbceba8';
+                  readonly prefix: 'expenses_due_date_idx';
+                  readonly columns: readonly ['due_date'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'expenses_installment_plan_id_idx_4a656bc9';
+                  readonly prefix: 'expenses_installment_plan_id_idx';
+                  readonly columns: readonly ['installment_plan_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'expenses_owner_id_due_date_idx_4bbb6885';
+                  readonly prefix: 'expenses_owner_id_due_date_idx';
+                  readonly columns: readonly ['owner_id', 'due_date'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'expenses_owner_id_idx_ade9f347';
+                  readonly prefix: 'expenses_owner_id_idx';
                   readonly columns: readonly ['owner_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'expenses_paid_date_idx_2c033903';
+                  readonly prefix: 'expenses_paid_date_idx';
+                  readonly columns: readonly ['paid_date'];
                   readonly unique: false;
                 },
               ];
@@ -640,7 +985,19 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'financial_records';
+                    readonly tableName: 'expenses';
+                    readonly columns: readonly ['installment_plan_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'InstallmentPlan';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'expenses';
                     readonly columns: readonly ['owner_id'];
                   };
                   readonly target: {
@@ -652,7 +1009,237 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'financial_records';
+                    readonly tableName: 'expenses';
+                    readonly columns: readonly ['attachment_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'attachments';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly InstallmentPlan: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly installment_count: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly owner_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly start_date: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly total_amount: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'InstallmentPlan_owner_id_idx_ade9f347';
+                  readonly prefix: 'InstallmentPlan_owner_id_idx';
+                  readonly columns: readonly ['owner_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'InstallmentPlan';
+                    readonly columns: readonly ['owner_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly receivables: {
+              columns: {
+                readonly amount: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly attachment_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelled_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly contractor_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expected_date: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly owner_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly received_date: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'receivables_attachment_id_idx_8d3efab3';
+                  readonly prefix: 'receivables_attachment_id_idx';
+                  readonly columns: readonly ['attachment_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'receivables_contractor_id_idx_3efce6ab';
+                  readonly prefix: 'receivables_contractor_id_idx';
+                  readonly columns: readonly ['contractor_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'receivables_expected_date_idx_61642d36';
+                  readonly prefix: 'receivables_expected_date_idx';
+                  readonly columns: readonly ['expected_date'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'receivables_owner_id_contractor_id_idx_17a9e288';
+                  readonly prefix: 'receivables_owner_id_contractor_id_idx';
+                  readonly columns: readonly ['owner_id', 'contractor_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'receivables_owner_id_expected_date_idx_2710fc32';
+                  readonly prefix: 'receivables_owner_id_expected_date_idx';
+                  readonly columns: readonly ['owner_id', 'expected_date'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'receivables_owner_id_idx_ade9f347';
+                  readonly prefix: 'receivables_owner_id_idx';
+                  readonly columns: readonly ['owner_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'receivables_received_date_idx_a53cbbb2';
+                  readonly prefix: 'receivables_received_date_idx';
+                  readonly columns: readonly ['received_date'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'receivables';
+                    readonly columns: readonly ['owner_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'receivables';
                     readonly columns: readonly ['contractor_id'];
                   };
                   readonly target: {
@@ -661,68 +1248,29 @@ type ContractBase = Omit<
                     readonly columns: readonly ['id'];
                   };
                 },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'receivables';
+                    readonly columns: readonly ['attachment_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'attachments';
+                    readonly columns: readonly ['id'];
+                  };
+                },
               ];
             };
-            readonly invoice_metadata: {
+            readonly revenues: {
               columns: {
-                readonly extra: {
-                  readonly dataType: 'pg/json';
-                  readonly codecId: 'pg/json@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly invoice_external_id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly iss_amount: {
-                  readonly dataType: 'pg/numeric';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
-                  readonly many: false;
-                };
-                readonly iss_rate: {
-                  readonly dataType: 'pg/numeric';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
-                  readonly many: false;
-                };
-                readonly iss_withheld: {
-                  readonly dataType: 'pg/bool';
-                  readonly codecId: 'pg/bool@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly issued_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly record_id: {
+                readonly contractor_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly source_file_key: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly taxes: {
-                  readonly dataType: 'pg/json';
-                  readonly codecId: 'pg/json@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly uploaded_at: {
+                readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
@@ -730,20 +1278,78 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly owner_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly period: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly sold_amount: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['record_id'] };
-              uniques: readonly [{ readonly columns: readonly ['invoice_external_id'] }];
-              indexes: readonly [];
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'revenues_contractor_id_idx_3efce6ab';
+                  readonly prefix: 'revenues_contractor_id_idx';
+                  readonly columns: readonly ['contractor_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'revenues_owner_id_idx_ade9f347';
+                  readonly prefix: 'revenues_owner_id_idx';
+                  readonly columns: readonly ['owner_id'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'invoice_metadata';
-                    readonly columns: readonly ['record_id'];
+                    readonly tableName: 'revenues';
+                    readonly columns: readonly ['owner_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'financial_records';
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'revenues';
+                    readonly columns: readonly ['contractor_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'contractors';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -755,13 +1361,23 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['ACTIVE', 'SUSPENDED'];
             };
-            readonly RecordDirection: {
+            readonly AttachmentType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['GAIN', 'LOSS'];
+              readonly values: readonly ['CONTRACTOR_XML', 'GOVERNMENT_XML', 'OTHER'];
             };
-            readonly RecordType: {
+            readonly ExpenseCategory: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['MANUAL', 'INVOICE'];
+              readonly values: readonly [
+                'TAX',
+                'ACCOUNTANT',
+                'LOAN',
+                'DEBT',
+                'INSURANCE',
+                'RENT',
+                'SALARY',
+                'UTILITIES',
+                'OTHER',
+              ];
             };
             readonly UserRole: {
               readonly kind: 'valueSet';
@@ -778,19 +1394,26 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly InstallmentPlan: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'InstallmentPlan';
+    };
     readonly app_users: { readonly namespace: 'public' & NamespaceId; readonly model: 'AppUser' };
+    readonly attachments: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Attachment';
+    };
+    readonly bonuses: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bonus' };
     readonly contractors: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Contractor';
     };
-    readonly financial_records: {
+    readonly expenses: { readonly namespace: 'public' & NamespaceId; readonly model: 'Expense' };
+    readonly receivables: {
       readonly namespace: 'public' & NamespaceId;
-      readonly model: 'FinancialRecord';
+      readonly model: 'Receivable';
     };
-    readonly invoice_metadata: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'InvoiceMetadata';
-    };
+    readonly revenues: { readonly namespace: 'public' & NamespaceId; readonly model: 'Revenue' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -831,7 +1454,63 @@ type ContractBase = Omit<
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly bonuses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Bonus';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ownerId'];
+                };
+              };
+              readonly documents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Attachment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ownerId'];
+                };
+              };
+              readonly expenses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Expense';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ownerId'];
+                };
+              };
+              readonly receivables: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Receivable';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ownerId'];
+                };
+              };
+              readonly revenues: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Revenue';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ownerId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'app_users';
               readonly namespaceId: 'public';
@@ -841,6 +1520,215 @@ type ContractBase = Omit<
                 readonly profileImageKey: { readonly column: 'profile_image_key' };
                 readonly role: { readonly column: 'role' };
                 readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly Attachment: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly externalId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly extra: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly issuedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly ownerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly sourceFileKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly taxes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly uploadedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly expenses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Expense';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['attachmentId'];
+                };
+              };
+              readonly owner: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ownerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly receivables: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Receivable';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['attachmentId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'attachments';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly externalId: { readonly column: 'external_id' };
+                readonly extra: { readonly column: 'extra' };
+                readonly id: { readonly column: 'id' };
+                readonly issuedAt: { readonly column: 'issued_at' };
+                readonly ownerId: { readonly column: 'owner_id' };
+                readonly sourceFileKey: { readonly column: 'source_file_key' };
+                readonly taxes: { readonly column: 'taxes' };
+                readonly type: { readonly column: 'type' };
+                readonly uploadedAt: { readonly column: 'uploaded_at' };
+              };
+            };
+          };
+          readonly Bonus: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+              };
+              readonly contractorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expectedDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly ownerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly receivedDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly contractor: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Contractor';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['contractorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly owner: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ownerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'bonuses';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly contractorId: { readonly column: 'contractor_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly description: { readonly column: 'description' };
+                readonly expectedDate: { readonly column: 'expected_date' };
+                readonly id: { readonly column: 'id' };
+                readonly ownerId: { readonly column: 'owner_id' };
+                readonly receivedDate: { readonly column: 'received_date' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
@@ -884,7 +1772,41 @@ type ContractBase = Omit<
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly bonuses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Bonus';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['contractorId'];
+                };
+              };
+              readonly receivables: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Receivable';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['contractorId'];
+                };
+              };
+              readonly revenues: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Revenue';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['contractorId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'contractors';
               readonly namespaceId: 'public';
@@ -899,18 +1821,249 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly FinancialRecord: {
+          readonly Expense: {
             readonly fields: {
               readonly amount: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/numeric@1';
-                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+              };
+              readonly attachmentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly dueDate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly installmentNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly installmentPlanId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly ownerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly paidDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly attachment: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Attachment';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['attachmentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly installmentPlan: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'InstallmentPlan';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['installmentPlanId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly owner: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ownerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'expenses';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly attachmentId: { readonly column: 'attachment_id' };
+                readonly category: { readonly column: 'category' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly description: { readonly column: 'description' };
+                readonly dueDate: { readonly column: 'due_date' };
+                readonly id: { readonly column: 'id' };
+                readonly installmentNumber: { readonly column: 'installment_number' };
+                readonly installmentPlanId: { readonly column: 'installment_plan_id' };
+                readonly ownerId: { readonly column: 'owner_id' };
+                readonly paidDate: { readonly column: 'paid_date' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly InstallmentPlan: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly installmentCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly ownerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly startDate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly totalAmount: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly installments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Expense';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['installmentPlanId'];
+                };
+              };
+              readonly owner: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ownerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'InstallmentPlan';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly description: { readonly column: 'description' };
+                readonly id: { readonly column: 'id' };
+                readonly installmentCount: { readonly column: 'installment_count' };
+                readonly ownerId: { readonly column: 'owner_id' };
+                readonly startDate: { readonly column: 'start_date' };
+                readonly totalAmount: { readonly column: 'total_amount' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly Receivable: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+              };
+              readonly attachmentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly cancelledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
                 };
               };
               readonly contractorId: {
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly createdAt: {
@@ -925,15 +2078,31 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly direction: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              readonly expectedDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
-              readonly occuredAt: {
+              readonly ownerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly receivedDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -941,17 +2110,100 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+            };
+            readonly relations: {
+              readonly attachment: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Attachment';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['attachmentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly contractor: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Contractor';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['contractorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly owner: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ownerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'receivables';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly attachmentId: { readonly column: 'attachment_id' };
+                readonly cancelledAt: { readonly column: 'cancelled_at' };
+                readonly contractorId: { readonly column: 'contractor_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly description: { readonly column: 'description' };
+                readonly expectedDate: { readonly column: 'expected_date' };
+                readonly id: { readonly column: 'id' };
+                readonly ownerId: { readonly column: 'owner_id' };
+                readonly receivedDate: { readonly column: 'received_date' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly Revenue: {
+            readonly fields: {
+              readonly contractorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly ownerId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
-              readonly source: {
+              readonly period: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
-              readonly type: {
+              readonly soldAmount: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -969,22 +2221,10 @@ type ContractBase = Omit<
                   readonly model: 'Contractor';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly on: {
                   readonly localFields: readonly ['contractorId'];
                   readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly invoice: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'InvoiceMetadata';
-                };
-                readonly cardinality: '1:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['recordId'];
                 };
               };
               readonly owner: {
@@ -1001,110 +2241,16 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'financial_records';
+              readonly table: 'revenues';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly amount: { readonly column: 'amount' };
                 readonly contractorId: { readonly column: 'contractor_id' };
                 readonly createdAt: { readonly column: 'created_at' };
-                readonly description: { readonly column: 'description' };
-                readonly direction: { readonly column: 'direction' };
                 readonly id: { readonly column: 'id' };
-                readonly occuredAt: { readonly column: 'occured_at' };
                 readonly ownerId: { readonly column: 'owner_id' };
-                readonly source: { readonly column: 'source' };
-                readonly type: { readonly column: 'type' };
+                readonly period: { readonly column: 'period' };
+                readonly soldAmount: { readonly column: 'sold_amount' };
                 readonly updatedAt: { readonly column: 'updated_at' };
-              };
-            };
-          };
-          readonly InvoiceMetadata: {
-            readonly fields: {
-              readonly extra: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
-              };
-              readonly invoiceExternalId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly issAmount: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
-                };
-              };
-              readonly issRate: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
-                };
-              };
-              readonly issWithheld: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
-              };
-              readonly issuedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly recordId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly sourceFileKey: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly taxes: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
-              };
-              readonly uploadedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-            };
-            readonly relations: {
-              readonly record: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'FinancialRecord';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['recordId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'invoice_metadata';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly extra: { readonly column: 'extra' };
-                readonly invoiceExternalId: { readonly column: 'invoice_external_id' };
-                readonly issAmount: { readonly column: 'iss_amount' };
-                readonly issRate: { readonly column: 'iss_rate' };
-                readonly issWithheld: { readonly column: 'iss_withheld' };
-                readonly issuedAt: { readonly column: 'issued_at' };
-                readonly recordId: { readonly column: 'record_id' };
-                readonly sourceFileKey: { readonly column: 'source_file_key' };
-                readonly taxes: { readonly column: 'taxes' };
-                readonly uploadedAt: { readonly column: 'uploaded_at' };
               };
             };
           };
@@ -1117,18 +2263,26 @@ type ContractBase = Omit<
               { readonly name: 'SUSPENDED'; readonly value: 'SUSPENDED' },
             ];
           };
-          readonly RecordDirection: {
+          readonly AttachmentType: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
-              { readonly name: 'GAIN'; readonly value: 'GAIN' },
-              { readonly name: 'LOSS'; readonly value: 'LOSS' },
+              { readonly name: 'CONTRACTOR_XML'; readonly value: 'CONTRACTOR_XML' },
+              { readonly name: 'GOVERNMENT_XML'; readonly value: 'GOVERNMENT_XML' },
+              { readonly name: 'OTHER'; readonly value: 'OTHER' },
             ];
           };
-          readonly RecordType: {
+          readonly ExpenseCategory: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
-              { readonly name: 'MANUAL'; readonly value: 'MANUAL' },
-              { readonly name: 'INVOICE'; readonly value: 'INVOICE' },
+              { readonly name: 'TAX'; readonly value: 'TAX' },
+              { readonly name: 'ACCOUNTANT'; readonly value: 'ACCOUNTANT' },
+              { readonly name: 'LOAN'; readonly value: 'LOAN' },
+              { readonly name: 'DEBT'; readonly value: 'DEBT' },
+              { readonly name: 'INSURANCE'; readonly value: 'INSURANCE' },
+              { readonly name: 'RENT'; readonly value: 'RENT' },
+              { readonly name: 'SALARY'; readonly value: 'SALARY' },
+              { readonly name: 'UTILITIES'; readonly value: 'UTILITIES' },
+              { readonly name: 'OTHER'; readonly value: 'OTHER' },
             ];
           };
           readonly UserRole: {
@@ -1144,13 +2298,21 @@ type ContractBase = Omit<
             { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
             { readonly name: 'SUSPENDED'; readonly value: 'SUSPENDED' },
           ];
-          readonly RecordDirection: readonly [
-            { readonly name: 'GAIN'; readonly value: 'GAIN' },
-            { readonly name: 'LOSS'; readonly value: 'LOSS' },
+          readonly AttachmentType: readonly [
+            { readonly name: 'CONTRACTOR_XML'; readonly value: 'CONTRACTOR_XML' },
+            { readonly name: 'GOVERNMENT_XML'; readonly value: 'GOVERNMENT_XML' },
+            { readonly name: 'OTHER'; readonly value: 'OTHER' },
           ];
-          readonly RecordType: readonly [
-            { readonly name: 'MANUAL'; readonly value: 'MANUAL' },
-            { readonly name: 'INVOICE'; readonly value: 'INVOICE' },
+          readonly ExpenseCategory: readonly [
+            { readonly name: 'TAX'; readonly value: 'TAX' },
+            { readonly name: 'ACCOUNTANT'; readonly value: 'ACCOUNTANT' },
+            { readonly name: 'LOAN'; readonly value: 'LOAN' },
+            { readonly name: 'DEBT'; readonly value: 'DEBT' },
+            { readonly name: 'INSURANCE'; readonly value: 'INSURANCE' },
+            { readonly name: 'RENT'; readonly value: 'RENT' },
+            { readonly name: 'SALARY'; readonly value: 'SALARY' },
+            { readonly name: 'UTILITIES'; readonly value: 'UTILITIES' },
+            { readonly name: 'OTHER'; readonly value: 'OTHER' },
           ];
           readonly UserRole: readonly [
             { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
@@ -1200,7 +2362,7 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
-            readonly entry: 'app_users';
+            readonly entry: 'InstallmentPlan';
             readonly field: 'created_at';
             readonly namespace: 'public';
           };
@@ -1217,7 +2379,7 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
-            readonly entry: 'app_users';
+            readonly entry: 'InstallmentPlan';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };
@@ -1229,7 +2391,7 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
-            readonly entry: 'contractors';
+            readonly entry: 'app_users';
             readonly field: 'created_at';
             readonly namespace: 'public';
           };
@@ -1237,7 +2399,7 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'contractors';
+            readonly entry: 'app_users';
             readonly field: 'id';
             readonly namespace: 'public';
           };
@@ -1254,7 +2416,7 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
-            readonly entry: 'contractors';
+            readonly entry: 'app_users';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };
@@ -1266,7 +2428,7 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
-            readonly entry: 'financial_records';
+            readonly entry: 'attachments';
             readonly field: 'created_at';
             readonly namespace: 'public';
           };
@@ -1274,7 +2436,7 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'financial_records';
+            readonly entry: 'attachments';
             readonly field: 'id';
             readonly namespace: 'public';
           };
@@ -1285,26 +2447,194 @@ type ContractBase = Omit<
             readonly kind: 'generator';
             readonly params: { readonly precision: 3 };
           };
-          readonly onUpdate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
           readonly ref: {
-            readonly entry: 'financial_records';
-            readonly field: 'updated_at';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'invoice_metadata';
+            readonly entry: 'attachments';
             readonly field: 'uploaded_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'bonuses';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'bonuses';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'bonuses';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'contractors';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'contractors';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'contractors';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'expenses';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'expenses';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'expenses';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'receivables';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'receivables';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'receivables';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'revenues';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'revenues';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'revenues';
+            readonly field: 'updated_at';
             readonly namespace: 'public';
           };
         },

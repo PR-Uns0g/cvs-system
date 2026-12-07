@@ -4,20 +4,36 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "InstallmentPlan": {
+      "model": "InstallmentPlan",
+      "namespace": "public"
+    },
     "app_users": {
       "model": "AppUser",
+      "namespace": "public"
+    },
+    "attachments": {
+      "model": "Attachment",
+      "namespace": "public"
+    },
+    "bonuses": {
+      "model": "Bonus",
       "namespace": "public"
     },
     "contractors": {
       "model": "Contractor",
       "namespace": "public"
     },
-    "financial_records": {
-      "model": "FinancialRecord",
+    "expenses": {
+      "model": "Expense",
       "namespace": "public"
     },
-    "invoice_metadata": {
-      "model": "InvoiceMetadata",
+    "receivables": {
+      "model": "Receivable",
+      "namespace": "public"
+    },
+    "revenues": {
+      "model": "Revenue",
       "namespace": "public"
     }
   },
@@ -38,29 +54,61 @@
               }
             ]
           },
-          "RecordDirection": {
+          "AttachmentType": {
             "codecId": "pg/text@1",
             "members": [
               {
-                "name": "GAIN",
-                "value": "GAIN"
+                "name": "CONTRACTOR_XML",
+                "value": "CONTRACTOR_XML"
               },
               {
-                "name": "LOSS",
-                "value": "LOSS"
+                "name": "GOVERNMENT_XML",
+                "value": "GOVERNMENT_XML"
+              },
+              {
+                "name": "OTHER",
+                "value": "OTHER"
               }
             ]
           },
-          "RecordType": {
+          "ExpenseCategory": {
             "codecId": "pg/text@1",
             "members": [
               {
-                "name": "MANUAL",
-                "value": "MANUAL"
+                "name": "TAX",
+                "value": "TAX"
               },
               {
-                "name": "INVOICE",
-                "value": "INVOICE"
+                "name": "ACCOUNTANT",
+                "value": "ACCOUNTANT"
+              },
+              {
+                "name": "LOAN",
+                "value": "LOAN"
+              },
+              {
+                "name": "DEBT",
+                "value": "DEBT"
+              },
+              {
+                "name": "INSURANCE",
+                "value": "INSURANCE"
+              },
+              {
+                "name": "RENT",
+                "value": "RENT"
+              },
+              {
+                "name": "SALARY",
+                "value": "SALARY"
+              },
+              {
+                "name": "UTILITIES",
+                "value": "UTILITIES"
+              },
+              {
+                "name": "OTHER",
+                "value": "OTHER"
               }
             ]
           },
@@ -142,7 +190,83 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "bonuses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ownerId"
+                  ]
+                },
+                "to": {
+                  "model": "Bonus",
+                  "namespace": "public"
+                }
+              },
+              "documents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ownerId"
+                  ]
+                },
+                "to": {
+                  "model": "Attachment",
+                  "namespace": "public"
+                }
+              },
+              "expenses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ownerId"
+                  ]
+                },
+                "to": {
+                  "model": "Expense",
+                  "namespace": "public"
+                }
+              },
+              "receivables": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ownerId"
+                  ]
+                },
+                "to": {
+                  "model": "Receivable",
+                  "namespace": "public"
+                }
+              },
+              "revenues": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ownerId"
+                  ]
+                },
+                "to": {
+                  "model": "Revenue",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -166,6 +290,329 @@
               },
               "namespaceId": "public",
               "table": "app_users"
+            }
+          },
+          "Attachment": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "externalId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "extra": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "issuedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "ownerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceFileKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "taxes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "AttachmentType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "uploadedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "expenses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "attachmentId"
+                  ]
+                },
+                "to": {
+                  "model": "Expense",
+                  "namespace": "public"
+                }
+              },
+              "owner": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ownerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              },
+              "receivables": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "attachmentId"
+                  ]
+                },
+                "to": {
+                  "model": "Receivable",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "externalId": {
+                  "column": "external_id"
+                },
+                "extra": {
+                  "column": "extra"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "issuedAt": {
+                  "column": "issued_at"
+                },
+                "ownerId": {
+                  "column": "owner_id"
+                },
+                "sourceFileKey": {
+                  "column": "source_file_key"
+                },
+                "taxes": {
+                  "column": "taxes"
+                },
+                "type": {
+                  "column": "type"
+                },
+                "uploadedAt": {
+                  "column": "uploaded_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "attachments"
+            }
+          },
+          "Bonus": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "contractorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expectedDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "ownerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "receivedDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "contractor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "contractorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Contractor",
+                  "namespace": "public"
+                }
+              },
+              "owner": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ownerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "contractorId": {
+                  "column": "contractor_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "expectedDate": {
+                  "column": "expected_date"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ownerId": {
+                  "column": "owner_id"
+                },
+                "receivedDate": {
+                  "column": "received_date"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "bonuses"
             }
           },
           "Contractor": {
@@ -226,7 +673,53 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "bonuses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "contractorId"
+                  ]
+                },
+                "to": {
+                  "model": "Bonus",
+                  "namespace": "public"
+                }
+              },
+              "receivables": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "contractorId"
+                  ]
+                },
+                "to": {
+                  "model": "Receivable",
+                  "namespace": "public"
+                }
+              },
+              "revenues": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "contractorId"
+                  ]
+                },
+                "to": {
+                  "model": "Revenue",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -255,7 +748,7 @@
               "table": "contractors"
             }
           },
-          "FinancialRecord": {
+          "Expense": {
             "fields": {
               "amount": {
                 "nullable": false,
@@ -263,16 +756,29 @@
                   "codecId": "pg/numeric@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 10,
+                    "precision": 12,
                     "scale": 2
                   }
                 }
               },
-              "contractorId": {
+              "attachmentId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
+                }
+              },
+              "category": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ExpenseCategory",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "createdAt": {
@@ -292,27 +798,7 @@
                   "kind": "scalar"
                 }
               },
-              "direction": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "RecordDirection",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "occuredAt": {
+              "dueDate": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -322,6 +808,27 @@
                   }
                 }
               },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "installmentNumber": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "installmentPlanId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "ownerId": {
                 "nullable": false,
                 "type": {
@@ -329,24 +836,14 @@
                   "kind": "scalar"
                 }
               },
-              "source": {
-                "nullable": false,
+              "paidDate": {
+                "nullable": true,
                 "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "type": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "RecordType",
-                  "namespaceId": "public",
-                  "plane": "domain"
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "updatedAt": {
@@ -361,35 +858,35 @@
               }
             },
             "relations": {
-              "contractor": {
+              "attachment": {
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
                   "localFields": [
-                    "contractorId"
+                    "attachmentId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Contractor",
+                  "model": "Attachment",
                   "namespace": "public"
                 }
               },
-              "invoice": {
-                "cardinality": "1:1",
+              "installmentPlan": {
+                "cardinality": "N:1",
                 "nullable": true,
                 "on": {
                   "localFields": [
-                    "id"
+                    "installmentPlanId"
                   ],
                   "targetFields": [
-                    "recordId"
+                    "id"
                   ]
                 },
                 "to": {
-                  "model": "InvoiceMetadata",
+                  "model": "InstallmentPlan",
                   "namespace": "public"
                 }
               },
@@ -415,8 +912,11 @@
                 "amount": {
                   "column": "amount"
                 },
-                "contractorId": {
-                  "column": "contractor_id"
+                "attachmentId": {
+                  "column": "attachment_id"
+                },
+                "category": {
+                  "column": "category"
                 },
                 "createdAt": {
                   "column": "created_at"
@@ -424,78 +924,35 @@
                 "description": {
                   "column": "description"
                 },
-                "direction": {
-                  "column": "direction"
+                "dueDate": {
+                  "column": "due_date"
                 },
                 "id": {
                   "column": "id"
                 },
-                "occuredAt": {
-                  "column": "occured_at"
+                "installmentNumber": {
+                  "column": "installment_number"
+                },
+                "installmentPlanId": {
+                  "column": "installment_plan_id"
                 },
                 "ownerId": {
                   "column": "owner_id"
                 },
-                "source": {
-                  "column": "source"
-                },
-                "type": {
-                  "column": "type"
+                "paidDate": {
+                  "column": "paid_date"
                 },
                 "updatedAt": {
                   "column": "updated_at"
                 }
               },
               "namespaceId": "public",
-              "table": "financial_records"
+              "table": "expenses"
             }
           },
-          "InvoiceMetadata": {
+          "InstallmentPlan": {
             "fields": {
-              "extra": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/json@1",
-                  "kind": "scalar"
-                }
-              },
-              "invoiceExternalId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "issAmount": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/numeric@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 10,
-                    "scale": 2
-                  }
-                }
-              },
-              "issRate": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/numeric@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 5,
-                    "scale": 2
-                  }
-                }
-              },
-              "issWithheld": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
-              "issuedAt": {
+              "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -505,28 +962,56 @@
                   }
                 }
               },
-              "recordId": {
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
-              "sourceFileKey": {
+              "installmentCount": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
-              "taxes": {
+              "ownerId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/json@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
-              "uploadedAt": {
+              "startDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "totalAmount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "updatedAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -538,58 +1023,383 @@
               }
             },
             "relations": {
-              "record": {
+              "installments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "installmentPlanId"
+                  ]
+                },
+                "to": {
+                  "model": "Expense",
+                  "namespace": "public"
+                }
+              },
+              "owner": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "recordId"
+                    "ownerId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "FinancialRecord",
+                  "model": "AppUser",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "extra": {
-                  "column": "extra"
+                "createdAt": {
+                  "column": "created_at"
                 },
-                "invoiceExternalId": {
-                  "column": "invoice_external_id"
+                "description": {
+                  "column": "description"
                 },
-                "issAmount": {
-                  "column": "iss_amount"
+                "id": {
+                  "column": "id"
                 },
-                "issRate": {
-                  "column": "iss_rate"
+                "installmentCount": {
+                  "column": "installment_count"
                 },
-                "issWithheld": {
-                  "column": "iss_withheld"
+                "ownerId": {
+                  "column": "owner_id"
                 },
-                "issuedAt": {
-                  "column": "issued_at"
+                "startDate": {
+                  "column": "start_date"
                 },
-                "recordId": {
-                  "column": "record_id"
+                "totalAmount": {
+                  "column": "total_amount"
                 },
-                "sourceFileKey": {
-                  "column": "source_file_key"
-                },
-                "taxes": {
-                  "column": "taxes"
-                },
-                "uploadedAt": {
-                  "column": "uploaded_at"
+                "updatedAt": {
+                  "column": "updated_at"
                 }
               },
               "namespaceId": "public",
-              "table": "invoice_metadata"
+              "table": "InstallmentPlan"
+            }
+          },
+          "Receivable": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "attachmentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "contractorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expectedDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "ownerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "receivedDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "attachment": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "attachmentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Attachment",
+                  "namespace": "public"
+                }
+              },
+              "contractor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "contractorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Contractor",
+                  "namespace": "public"
+                }
+              },
+              "owner": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ownerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "attachmentId": {
+                  "column": "attachment_id"
+                },
+                "cancelledAt": {
+                  "column": "cancelled_at"
+                },
+                "contractorId": {
+                  "column": "contractor_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "expectedDate": {
+                  "column": "expected_date"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ownerId": {
+                  "column": "owner_id"
+                },
+                "receivedDate": {
+                  "column": "received_date"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "receivables"
+            }
+          },
+          "Revenue": {
+            "fields": {
+              "contractorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "ownerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "period": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "soldAmount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "contractor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "contractorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Contractor",
+                  "namespace": "public"
+                }
+              },
+              "owner": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ownerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "contractorId": {
+                  "column": "contractor_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ownerId": {
+                  "column": "owner_id"
+                },
+                "period": {
+                  "column": "period"
+                },
+                "soldAmount": {
+                  "column": "sold_amount"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "revenues"
             }
           }
         }
@@ -601,6 +1411,105 @@
       "public": {
         "entries": {
           "table": {
+            "InstallmentPlan": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "installment_count": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "owner_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "start_date": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "total_amount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "InstallmentPlan_owner_id_idx_ade9f347"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "owner_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "InstallmentPlan"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "owner_id"
+                  ],
+                  "name": "InstallmentPlan_owner_id_idx_ade9f347",
+                  "prefix": "InstallmentPlan_owner_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "app_users": {
               "checks": [
                 {
@@ -691,6 +1600,269 @@
                 }
               ]
             },
+            "attachments": {
+              "checks": [
+                {
+                  "expression": "\"type\" IN ('CONTRACTOR_XML', 'GOVERNMENT_XML', 'OTHER')",
+                  "name": "attachments_type_check_4cabbf28",
+                  "prefix": "attachments_type_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "external_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "extra": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "issued_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "owner_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "source_file_key": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "taxes": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
+                "type": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "AttachmentType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "uploaded_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "attachments_owner_id_idx_ade9f347"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "owner_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "attachments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "owner_id"
+                  ],
+                  "name": "attachments_owner_id_idx_ade9f347",
+                  "prefix": "attachments_owner_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "source_file_key"
+                  ]
+                }
+              ]
+            },
+            "bonuses": {
+              "columns": {
+                "amount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "contractor_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "expected_date": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "owner_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "received_date": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "bonuses_owner_id_idx_ade9f347"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "owner_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bonuses"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "bonuses_contractor_id_idx_3efce6ab"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "contractor_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bonuses"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "contractors"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "contractor_id"
+                  ],
+                  "name": "bonuses_contractor_id_idx_3efce6ab",
+                  "prefix": "bonuses_contractor_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "owner_id"
+                  ],
+                  "name": "bonuses_owner_id_idx_ade9f347",
+                  "prefix": "bonuses_owner_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "contractors": {
               "columns": {
                 "created_at": {
@@ -754,17 +1926,12 @@
                 }
               ]
             },
-            "financial_records": {
+            "expenses": {
               "checks": [
                 {
-                  "expression": "\"direction\" IN ('GAIN', 'LOSS')",
-                  "name": "financial_records_direction_check_350a9126",
-                  "prefix": "financial_records_direction_check"
-                },
-                {
-                  "expression": "\"type\" IN ('MANUAL', 'INVOICE')",
-                  "name": "financial_records_type_check_79cca8bb",
-                  "prefix": "financial_records_type_check"
+                  "expression": "\"category\" IN ('TAX', 'ACCOUNTANT', 'LOAN', 'DEBT', 'INSURANCE', 'RENT', 'SALARY', 'UTILITIES', 'OTHER')",
+                  "name": "expenses_category_check_54e1d7a4",
+                  "prefix": "expenses_category_check"
                 }
               ],
               "columns": {
@@ -773,14 +1940,25 @@
                   "dataType": "pg/numeric",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 10,
+                    "precision": 12,
                     "scale": 2
                   }
                 },
-                "contractor_id": {
+                "attachment_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": true
+                },
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ExpenseCategory",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "created_at": {
                   "codecId": "pg/timestamptz-date@1",
@@ -799,27 +1977,7 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
-                "direction": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "GAIN"
-                  },
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "RecordDirection",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "occured_at": {
+                "due_date": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "nullable": false,
@@ -827,29 +1985,32 @@
                     "precision": 3
                   }
                 },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "installment_number": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "installment_plan_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "owner_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "source": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "type": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "MANUAL"
-                  },
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "RecordType",
-                    "namespaceId": "public",
-                    "plane": "storage"
+                "paid_date": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
                   }
                 },
                 "updated_at": {
@@ -864,14 +2025,35 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "financial_records_owner_id_idx_ade9f347"
+                    "name": "expenses_installment_plan_id_idx_4a656bc9"
                   },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "installment_plan_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "expenses"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "InstallmentPlan"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "expenses_owner_id_idx_ade9f347"
+                  },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "owner_id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "financial_records"
+                    "tableName": "expenses"
                   },
                   "target": {
                     "columns": [
@@ -883,14 +2065,386 @@
                 },
                 {
                   "index": {
-                    "name": "financial_records_contractor_id_idx_3efce6ab"
+                    "name": "expenses_attachment_id_idx_8d3efab3"
                   },
+                  "source": {
+                    "columns": [
+                      "attachment_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "expenses"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "attachments"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "attachment_id"
+                  ],
+                  "name": "expenses_attachment_id_idx_8d3efab3",
+                  "prefix": "expenses_attachment_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "category"
+                  ],
+                  "name": "expenses_category_idx_f2600f8e",
+                  "prefix": "expenses_category_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "due_date"
+                  ],
+                  "name": "expenses_due_date_idx_3bbceba8",
+                  "prefix": "expenses_due_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "installment_plan_id"
+                  ],
+                  "name": "expenses_installment_plan_id_idx_4a656bc9",
+                  "prefix": "expenses_installment_plan_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "owner_id",
+                    "due_date"
+                  ],
+                  "name": "expenses_owner_id_due_date_idx_4bbb6885",
+                  "prefix": "expenses_owner_id_due_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "owner_id"
+                  ],
+                  "name": "expenses_owner_id_idx_ade9f347",
+                  "prefix": "expenses_owner_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "paid_date"
+                  ],
+                  "name": "expenses_paid_date_idx_2c033903",
+                  "prefix": "expenses_paid_date_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "receivables": {
+              "columns": {
+                "amount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "attachment_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "cancelled_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "contractor_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "expected_date": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "owner_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "received_date": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "receivables_owner_id_idx_ade9f347"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "owner_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "receivables"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "receivables_contractor_id_idx_3efce6ab"
+                  },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "contractor_id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "financial_records"
+                    "tableName": "receivables"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "contractors"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "receivables_attachment_id_idx_8d3efab3"
+                  },
+                  "source": {
+                    "columns": [
+                      "attachment_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "receivables"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "attachments"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "attachment_id"
+                  ],
+                  "name": "receivables_attachment_id_idx_8d3efab3",
+                  "prefix": "receivables_attachment_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "contractor_id"
+                  ],
+                  "name": "receivables_contractor_id_idx_3efce6ab",
+                  "prefix": "receivables_contractor_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "expected_date"
+                  ],
+                  "name": "receivables_expected_date_idx_61642d36",
+                  "prefix": "receivables_expected_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "owner_id",
+                    "contractor_id"
+                  ],
+                  "name": "receivables_owner_id_contractor_id_idx_17a9e288",
+                  "prefix": "receivables_owner_id_contractor_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "owner_id",
+                    "expected_date"
+                  ],
+                  "name": "receivables_owner_id_expected_date_idx_2710fc32",
+                  "prefix": "receivables_owner_id_expected_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "owner_id"
+                  ],
+                  "name": "receivables_owner_id_idx_ade9f347",
+                  "prefix": "receivables_owner_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "received_date"
+                  ],
+                  "name": "receivables_received_date_idx_a53cbbb2",
+                  "prefix": "receivables_received_date_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "revenues": {
+              "columns": {
+                "contractor_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "owner_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "period": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "sold_amount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "revenues_owner_id_idx_ade9f347"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "owner_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "revenues"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "revenues_contractor_id_idx_3efce6ab"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "contractor_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "revenues"
                   },
                   "target": {
                     "columns": [
@@ -906,16 +2460,16 @@
                   "columns": [
                     "contractor_id"
                   ],
-                  "name": "financial_records_contractor_id_idx_3efce6ab",
-                  "prefix": "financial_records_contractor_id_idx",
+                  "name": "revenues_contractor_id_idx_3efce6ab",
+                  "prefix": "revenues_contractor_id_idx",
                   "unique": false
                 },
                 {
                   "columns": [
                     "owner_id"
                   ],
-                  "name": "financial_records_owner_id_idx_ade9f347",
-                  "prefix": "financial_records_owner_id_idx",
+                  "name": "revenues_owner_id_idx_ade9f347",
+                  "prefix": "revenues_owner_id_idx",
                   "unique": false
                 }
               ],
@@ -925,113 +2479,6 @@
                 ]
               },
               "uniques": []
-            },
-            "invoice_metadata": {
-              "columns": {
-                "extra": {
-                  "codecId": "pg/json@1",
-                  "dataType": "pg/json",
-                  "nullable": true
-                },
-                "invoice_external_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "iss_amount": {
-                  "codecId": "pg/numeric@1",
-                  "dataType": "pg/numeric",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 10,
-                    "scale": 2
-                  }
-                },
-                "iss_rate": {
-                  "codecId": "pg/numeric@1",
-                  "dataType": "pg/numeric",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 5,
-                    "scale": 2
-                  }
-                },
-                "iss_withheld": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
-                  "nullable": false
-                },
-                "issued_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "record_id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "source_file_key": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "taxes": {
-                  "codecId": "pg/json@1",
-                  "dataType": "pg/json",
-                  "nullable": false
-                },
-                "uploaded_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "record_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "invoice_metadata"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "financial_records"
-                  }
-                }
-              ],
-              "indexes": [],
-              "primaryKey": {
-                "columns": [
-                  "record_id"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "invoice_external_id"
-                  ]
-                }
-              ]
             }
           },
           "valueSet": {
@@ -1042,18 +2489,26 @@
                 "SUSPENDED"
               ]
             },
-            "RecordDirection": {
+            "AttachmentType": {
               "kind": "valueSet",
               "values": [
-                "GAIN",
-                "LOSS"
+                "CONTRACTOR_XML",
+                "GOVERNMENT_XML",
+                "OTHER"
               ]
             },
-            "RecordType": {
+            "ExpenseCategory": {
               "kind": "valueSet",
               "values": [
-                "MANUAL",
-                "INVOICE"
+                "TAX",
+                "ACCOUNTANT",
+                "LOAN",
+                "DEBT",
+                "INSURANCE",
+                "RENT",
+                "SALARY",
+                "UTILITIES",
+                "OTHER"
               ]
             },
             "UserRole": {
@@ -1069,10 +2524,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3965a10df761ce727bd103d87635c8449542426d8f1fb455ebe0d1d7fe701401"
+    "storageHash": "24034f77da7a97e178ef4b0879639200455d7942bab22be8d53ccb8f7c59dc1f"
   },
   "execution": {
-    "executionHash": "17451fd104612cc8d30b924876b625f506fc97c437cd074e896a6aded783cc9e",
+    "executionHash": "41892f4c847f65239e5dc3ce92ddbf6f881c992f8365ff85bf6989a23dea09d3",
     "mutations": {
       "defaults": [
         {
@@ -1084,7 +2539,7 @@
             }
           },
           "ref": {
-            "entry": "app_users",
+            "entry": "InstallmentPlan",
             "field": "created_at",
             "namespace": "public"
           }
@@ -1105,7 +2560,7 @@
             }
           },
           "ref": {
-            "entry": "app_users",
+            "entry": "InstallmentPlan",
             "field": "updated_at",
             "namespace": "public"
           }
@@ -1119,7 +2574,7 @@
             }
           },
           "ref": {
-            "entry": "contractors",
+            "entry": "app_users",
             "field": "created_at",
             "namespace": "public"
           }
@@ -1130,7 +2585,7 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "contractors",
+            "entry": "app_users",
             "field": "id",
             "namespace": "public"
           }
@@ -1151,7 +2606,7 @@
             }
           },
           "ref": {
-            "entry": "contractors",
+            "entry": "app_users",
             "field": "updated_at",
             "namespace": "public"
           }
@@ -1165,7 +2620,7 @@
             }
           },
           "ref": {
-            "entry": "financial_records",
+            "entry": "attachments",
             "field": "created_at",
             "namespace": "public"
           }
@@ -1176,7 +2631,7 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "financial_records",
+            "entry": "attachments",
             "field": "id",
             "namespace": "public"
           }
@@ -1189,30 +2644,239 @@
               "precision": 3
             }
           },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
           "ref": {
-            "entry": "financial_records",
-            "field": "updated_at",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "invoice_metadata",
+            "entry": "attachments",
             "field": "uploaded_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "bonuses",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "bonuses",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "bonuses",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "contractors",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "contractors",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "contractors",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "expenses",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "expenses",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "expenses",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "receivables",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "receivables",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "receivables",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "revenues",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "revenues",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "revenues",
+            "field": "updated_at",
             "namespace": "public"
           }
         }

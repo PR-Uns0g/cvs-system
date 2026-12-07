@@ -1,4 +1,5 @@
 // use prisma-8
+
 enum UserRole {
   ADMIN
   REPRESENTATIVE
@@ -9,79 +10,296 @@ enum AccountStatus {
   SUSPENDED
 }
 
-enum RecordType {
-  MANUAL
-  INVOICE
+enum ExpenseCategory {
+  TAX
+  ACCOUNTANT
+  LOAN
+  DEBT
+  INSURANCE
+  RENT
+  SALARY
+  UTILITIES
+  OTHER
 }
 
-enum RecordDirection {
-  GAIN
-  LOSS
+enum AttachmentType {
+  CONTRACTOR_XML
+  GOVERNMENT_XML
+  OTHER
 }
 
 model AppUser {
-  id              Uuid               @id
-  role            UserRole           @default(REPRESENTATIVE)
-  profileImageKey String?            @unique @map("profile_image_key")
-  status          AccountStatus      @default(ACTIVE)
-  createdAt       DateTime           @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt       temporal.UpdatedAt @map("updated_at")
+  id Uuid 
+    @id
+    @onCreate(uuid())
+
+  role UserRole 
+    @default(REPRESENTATIVE)
+  profileImageKey String?
+    @unique
+    @map("profile_image_key")
+  status AccountStatus
+    @default(ACTIVE)
+
+  createdAt DateTime
+    @default(now())
+    @onCreate(now())
+    @map("created_at")
+  updatedAt temporal.UpdatedAt
+    @map("updated_at")
+
+  revenues Revenue[]
+  receivables Receivable[]
+  expenses Expense[]
+  bonuses Bonus[]
+  documents Attachment[]
 
   @@map("app_users")
 }
 
 model Contractor {
-  id        Uuid               @id @onCreate(uuid())
-  legalName String             @map("legal_name")
-  document  String             @unique
-  email     String?
-  phone     String?
-  createdAt DateTime           @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt temporal.UpdatedAt @map("updated_at")
+  id Uuid
+    @id
+    @onCreate(uuid())
+
+  legalName String
+    @map("legal_name")
+  document String
+    @unique
+  email String?
+  phone String?
+
+  createdAt DateTime
+    @default(now())
+    @onCreate(now())
+    @map("created_at")
+  updatedAt temporal.UpdatedAt
+    @map("updated_at")
+
+  revenues Revenue[]
+  receivables Receivable[]
+  bonuses Bonus[]
 
   @@map("contractors")
 }
 
-model FinancialRecord {
-  id           Uuid                             @id @onCreate(uuid())
-  ownerId      Uuid                             @map("owner_id")
-  type         RecordType                       @default(MANUAL)
-  amount       Decimal(precision: 10, scale: 2)
-  direction    RecordDirection                  @default(GAIN)
-  description  String?
-  source       String
-  contractorId Uuid?                            @map("contractor_id")
-  occuredAt    DateTime                         @map("occured_at")
-  createdAt    DateTime                         @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt    temporal.UpdatedAt               @map("updated_at")
+model Revenue {
+  id Uuid
+    @id
+    @onCreate(uuid())
 
-  owner        AppUser                          @relation(fields: [ownerId], references: [id])
-  contractor   Contractor?                      @relation(fields: [contractorId], references: [id])
-  invoice      InvoiceMetadata?
+  period DateTime
+  soldAmount Decimal(precision: 12, scale: 2)
+    @map("sold_amount")
 
+  createdAt DateTime
+    @default(now())
+    @onCreate(now())
+    @map("created_at")
+  updatedAt temporal.UpdatedAt
+    @map("updated_at")
+
+  ownerId Uuid
+    @map("owner_id")
+  owner AppUser
+    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  contractorId Uuid
+    @map("contractor_id")
+  contractor Contractor
+    @relation(fields: [contractorId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
   @@index([contractorId])
-  @@map("financial_records")
+  @@map("revenues")
 }
 
-model InvoiceMetadata {
-  recordId          Uuid                             @id @map("record_id")
+model Receivable {
+  id Uuid
+    @id
+    @onCreate(uuid())
 
-  invoiceExternalId String                           @unique @map("invoice_external_id")
+  description String?
+  amount Decimal(precision: 12, scale: 2)
 
-  issuedAt          DateTime                         @map("issued_at")
+  expectedDate DateTime?
+    @map("expected_date")
+  receivedDate DateTime?
+    @map("received_date")
+  cancelledAt DateTime?
+    @map("cancelled_at")
 
-  issRate           Decimal(precision: 5, scale: 2)  @map("iss_rate")
-  issAmount         Decimal(precision: 10, scale: 2) @map("iss_amount")
-  issWithheld       Boolean                          @map("iss_withheld")
+  createdAt DateTime
+    @default(now())
+    @onCreate(now())
+    @map("created_at")
+  updatedAt temporal.UpdatedAt
+    @map("updated_at")
 
-  taxes             Json
+  ownerId Uuid
+    @map("owner_id")
+  owner AppUser
+    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
-  sourceFileKey     String                           @map("source_file_key")
-  uploadedAt        DateTime                         @default(now()) @onCreate(now()) @map("uploaded_at")
+  contractorId Uuid
+    @map("contractor_id")
+  contractor Contractor
+    @relation(fields: [contractorId], references: [id], onDelete: Cascade)
 
-  extra             Json?
+  attachmentId Uuid?
+    @map("attachment_id")
+  attachment Attachment?
+    @relation(fields: [attachmentId], references: [id])
 
-  record            FinancialRecord                  @relation(fields: [recordId], references: [id], onDelete: Cascade)
-  
-  @@map("invoice_metadata")
+  @@index([ownerId])
+  @@index([contractorId])
+  @@index([expectedDate])
+  @@index([receivedDate])
+  @@index([ownerId, expectedDate])
+  @@index([ownerId, contractorId])
+  @@map("receivables")
+}
+
+model Expense {
+  id Uuid
+    @id
+    @onCreate(uuid())
+
+  description String?
+  amount Decimal(precision: 12, scale: 2)
+  category ExpenseCategory
+
+  dueDate DateTime
+    @map("due_date")
+  paidDate DateTime?
+    @map("paid_date")
+
+  installmentNumber Int?
+    @map("installment_number")
+  installmentPlanId Uuid?
+    @map("installment_plan_id")
+  installmentPlan InstallmentPlan?
+    @relation(fields: [installmentPlanId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime
+    @default(now())
+    @onCreate(now())
+    @map("created_at")
+  updatedAt temporal.UpdatedAt
+    @map("updated_at")
+
+  ownerId Uuid
+    @map("owner_id")
+  owner AppUser
+    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  attachmentId Uuid?
+    @map("attachment_id")
+  attachment Attachment?
+    @relation(fields: [attachmentId], references: [id])
+
+  @@index([ownerId])
+  @@index([dueDate])
+  @@index([paidDate])
+  @@index([category])
+  @@index([ownerId, dueDate])
+  @@map("expenses")
+}
+
+model InstallmentPlan {
+  id Uuid @id
+
+  description String?
+  totalAmount Decimal(precision: 12, scale: 2)
+    @map("total_amount")
+  installmentCount Int
+    @map("installment_count")
+  startDate DateTime
+    @map("start_date")
+
+  createdAt DateTime
+    @default(now())
+    @onCreate(now())
+    @map("created_at")
+  updatedAt temporal.UpdatedAt
+    @map("updated_at")
+
+  ownerId Uuid
+    @map("owner_id")
+  owner AppUser @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  installments Expense[]
+}
+
+model Bonus {
+  id Uuid
+    @id
+    @onCreate(uuid())
+
+  description String?
+  amount Decimal(precision: 12, scale: 2)
+
+  expectedDate DateTime?
+    @map("expected_date")
+  receivedDate DateTime?
+    @map("received_date")
+
+  createdAt DateTime
+    @default(now())
+    @onCreate(now())
+    @map("created_at")
+  updatedAt temporal.UpdatedAt
+    @map("updated_at")
+
+  ownerId Uuid
+    @map("owner_id")
+  owner AppUser
+    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  contractorId Uuid
+    @map("contractor_id")
+  contractor Contractor
+    @relation(fields: [contractorId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@index([contractorId])
+  @@map("bonuses")
+}
+
+model Attachment {
+  id Uuid
+    @id
+    @onCreate(uuid())
+
+  type AttachmentType
+  sourceFileKey String
+    @map("source_file_key")
+    @unique
+  externalId String?
+    @map("external_id")
+  issuedAt DateTime?
+    @map("issued_at")
+
+  createdAt DateTime
+    @default(now())
+    @onCreate(now())
+    @map("created_at")
+  uploadedAt DateTime
+    @default(now())
+    @onCreate(now())
+    @map("uploaded_at")
+
+  taxes Json?
+  extra Json?
+
+  receivables Receivable[]
+  expenses Expense[]
+
+  ownerId Uuid
+    @map("owner_id")
+  owner AppUser
+    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@map("attachments")
 }
