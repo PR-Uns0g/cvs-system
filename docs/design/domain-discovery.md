@@ -34,6 +34,8 @@ Yes, but as performance metric, it represents the amount sold for Multilaser as 
 
 Database entities should be independent.
 
+---
+
 ### Question 2
 
 **What is tracked from each contractor?**
@@ -45,6 +47,8 @@ Actual earnings/How much each contractor contributes to monthly revenue.
 #### Consequences
 
 Contractors become a first-class entity.
+
+---
 
 ### Question 3
 
@@ -65,6 +69,8 @@ The application is not only financial management.
 It is also performance management.
 
 Homepage should expose performance indicators.
+
+---
 
 ### Question 4
 
@@ -87,6 +93,8 @@ _Separate entities:_
 
 Bonuses should not be mixed with commissions.
 
+---
+
 ### Question 5
 
 **How is the total earnings tracked?**
@@ -105,6 +113,8 @@ The system should distinguish:
 - Bonus
 
 and provide both views.
+
+--- 
 
 ### Question 6
 
@@ -130,6 +140,8 @@ _Possible model:_
 
 generated through imports or manual entry.
 
+---
+
 ### Question 7
 
 **Are there other type of expenses?**
@@ -152,6 +164,8 @@ _Possible entity:_
 
 - Payable
 
+---
+
 ### Question 8
 
 **What information is the most important?**
@@ -171,6 +185,8 @@ The user stated:
 #### Consequences
 
 The application's primary concern is cash flow management.
+
+---
 
 ### Question 9
 
@@ -201,6 +217,8 @@ Extract values
 ↓
 Generate receivable
 ```
+
+---
 
 ### Question 10
 
@@ -237,6 +255,8 @@ separately.
 
 **Must** support uncertainty.
 
+---
+
 ### Question 11
 
 **Can contractors pay partially?**
@@ -258,6 +278,8 @@ The model:
 - Overdue
 
 is sufficient.
+
+--- 
 
 ### Question 12
 
@@ -281,6 +303,8 @@ Payment
 
 without installment splitting.
 
+---
+
 ### Question 13
 
 **What determines a closed month?**
@@ -300,6 +324,8 @@ The application can eventually support:
     - Open
     - Closed
 
+---
+
 ### Question 14
 
 **What does the user look at first?**
@@ -314,6 +340,8 @@ The application can eventually support:
 These should be homepage metrics.
 
 Not hidden reports.
+
+---
 
 ### Question 15
 
@@ -339,7 +367,7 @@ instead of:
 
 ---
 
-## Hidden Insights
+## Hidden Insights 
 
 ### Insight 1
 
@@ -347,23 +375,29 @@ instead of:
 
 The user mental model is organized by:
 
-- January
-- February
-- March
-- ...
-- December
+```
+January
+February
+March
+...
+December
+```
 
 not by:
 
-- Contractor
-- Invoice
-- Payment
+```
+Contractor
+Invoice
+Payment
+```
 
 #### Design Consequence
 
 The application should be month-centered.
 
 Not document-centered.
+
+---
 
 ### Insight 2
 
@@ -375,9 +409,11 @@ The workflow is:
 Expected income
 ↓
 Received income
+```
 
 AND
 
+```
 Expected expense
 ↓
 Paid expense
@@ -393,6 +429,8 @@ _Core entities:_
 - Payable
 
 become more important than invoices themselves.
+
+--- 
 
 ### Insight 3
 
@@ -411,6 +449,8 @@ The application should contain a future-oriented view.
     - Expected Expenses
     - Projected Balance
 
+--- 
+
 ### Insight 4
 
 **The user does not think in CRUD**
@@ -426,7 +466,9 @@ The user thinks:
 
 Navigation should reflect financial questions rather than database entities.
 
-##### V2 Design Principle
+---
+
+## V2 Design Principle
 
 Model financial reality, not database records.
 

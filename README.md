@@ -2,7 +2,7 @@
 
 CVS System is a financial management platform designed around the real workflow of independent commercial representatives.
 
-To quick start the app, go to 
+To quick start the app, go to [Quick Start](#quick-start)
 
 ## Philosophy
 
