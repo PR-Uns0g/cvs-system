@@ -15,28 +15,28 @@ const accountInitial = computed(() => accountName.value.trim().charAt(0).toLocal
 
 const navigationItems = [
   {
-    label: "Dashboard",
-    description: "Veja os seus ganhos rápido",
+    label: "Visão Geral",
+    description: "Veja o resumo do seu negócio",
     to: "/dashboard",
-    icon: "pi pi-home",
+    icon: "pi pi-gauge",
   },
   {
-    label: "Lançamentos",
-    description: "Lance as suas notas no sistema",
-    to: "/lancamentos",
-    icon: "pi pi-receipt",
+    label: "Fluxo de Caixa",
+    description: "Confira a sua receita e despesas",
+    to: "/caixa",
+    icon: "pi pi-wallet",
   },
   {
-    label: "Relatórios",
-    description: "Gere um relatório",
-    to: "/relatorios",
-    icon: "pi pi-chart-bar",
+    label: "Projeções",
+    description: "O futuro do seu dinheiro, hoje",
+    to: "/projecoes",
+    icon: "pi pi-chart-line",
   },
   {
     label: "Contratantes",
-    description: "Cadastre, edite e consulte",
+    description: "Dados sobre os seus parceiros",
     to: "/contratantes",
-    icon: "pi pi-users",
+    icon: "pi pi-building",
   },
 ];
 

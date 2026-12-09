@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  layout: "auth",
+  layout: "default",
 });
 
 useHead({
@@ -40,11 +40,15 @@ useHead({
 
 <style scoped>
 .construction-page {
-  width: min(100%, 34rem);
+  display: grid;
+  place-items: center;
+  background: var(--color-border);
+  width: 100%;
+  min-height: 100vh;
 }
 
 .construction-card {
-  display: grid;
+  max-width: 34rem;
   gap: var(--space-8);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-dialog);
@@ -69,6 +73,7 @@ useHead({
   display: grid;
   justify-items: start;
   gap: var(--space-3);
+  margin-bottom: var(--space-6);
 }
 
 .construction-card__message h1,
