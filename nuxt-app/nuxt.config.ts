@@ -82,6 +82,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     kratosInternalUrl: "http://kratos:4433",
     fileEncryptionKey: "",
+    maxFileUpload: 5_000_000, // Override at runtime with NUXT_MAX_FILE_UPLOAD.
     s3: {
       endpoint: "",
       bucket: "",

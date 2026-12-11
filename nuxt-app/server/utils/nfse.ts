@@ -41,7 +41,6 @@ const nfseSchema = tx.object({
           dps: tx.object("DPS", {
             info: tx.object("infDPS", {
               issuedAt: tx.string("dhEmi", "element"),
-              occuredAt: tx.string("dCompet", "element"),
               series: tx.string("serie", "element"),
               contractor: tx.object("toma", {
                 cnpj: tx.string("CNPJ", "element", true),
@@ -110,10 +109,9 @@ export function extractNfseData(xml: string) {
   const issAmount = validateDecimal(invoice.values.issAmount, "vISSQN", 10, 2);
 
   return {
-    financialRecord: {
+    receivable: {
       amount,
       description: invoice.dps.info.service.details.description.trim(),
-      occuredAt: parseDateOnly(invoice.dps.info.occuredAt, "dCompet"),
     },
     contractor: {
       document,
@@ -121,12 +119,15 @@ export function extractNfseData(xml: string) {
       email: contractor.email?.trim() || null,
       phone: contractor.phone?.trim() || null,
     },
-    invoiceMetadata: {
-      invoiceExternalId,
+    attachment: {
+      externalId: invoiceExternalId,
       issuedAt: parseDateTime(invoice.dps.info.issuedAt, "dhEmi"),
-      issRate,
       issAmount,
       taxes: {
+        iss: {
+          rate: issRate,
+          amount: issAmount
+        },
         ibs: {
           mun: {
             rate: validateXmlDecimal(

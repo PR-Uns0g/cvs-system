@@ -70,16 +70,18 @@ export function decrypt(
 }
 
 function parseKey(keyHex: string): Buffer {
+  validateEncryptionKey(keyHex);
+  return Buffer.from(keyHex, "hex");
+}
+
+export function validateEncryptionKey(keyHex: string): void {
   if (!/^[\da-f]{64}$/i.test(keyHex)) {
     throw new TypeError(
       "FILE_ENCRYPTION_KEY must be a 64-character hexadecimal key.",
     );
   }
 
-  const key = Buffer.from(keyHex, "hex");
-  if (key.length !== 32) {
+  if (Buffer.from(keyHex, "hex").length !== 32) {
     throw new TypeError("FILE_ENCRYPTION_KEY must decode to 32 bytes.");
   }
-
-  return key;
 }
