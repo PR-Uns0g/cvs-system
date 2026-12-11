@@ -13,7 +13,7 @@ export async function readBoundedMultipartForm(
   if (!Number.isSafeInteger(maxRequestSize)) {
     throw createError({
       statusCode: 503,
-      statusMessage: "Service Unavailable",
+      statusText: "Service Unavailable",
       message: "MAX_FILE_UPLOAD is too large to safely process.",
     });
   }
@@ -24,7 +24,7 @@ export async function readBoundedMultipartForm(
     if (!/^\d+$/.test(contentLength) || !Number.isSafeInteger(declaredLength)) {
       throw createError({
         statusCode: 400,
-        statusMessage: "Bad Request",
+        statusText: "Bad Request",
         message: "Content-Length must be a valid non-negative integer.",
       });
     }
@@ -32,7 +32,7 @@ export async function readBoundedMultipartForm(
     if (declaredLength > maxRequestSize) {
       throw createError({
         statusCode: 413,
-        statusMessage: "Payload Too Large",
+        statusText: "Payload Too Large",
         message: `The invoice upload request exceeds the ${maxFileUpload}-byte file limit.`,
       });
     }
@@ -46,7 +46,7 @@ export async function readBoundedMultipartForm(
     if (requestSize > maxRequestSize) {
       throw createError({
         statusCode: 413,
-        statusMessage: "Payload Too Large",
+        statusText: "Payload Too Large",
         message: `The invoice upload request exceeds the ${maxFileUpload}-byte file limit.`,
       });
     }
@@ -56,7 +56,7 @@ export async function readBoundedMultipartForm(
   if (requestSize === 0) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Bad Request",
+      statusText: "Bad Request",
       message: "The multipart request body is empty.",
     });
   }
@@ -72,7 +72,7 @@ export async function readBoundedMultipartForm(
   } catch (cause) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Bad Request",
+      statusText: "Bad Request",
       message: "The multipart request body is malformed.",
       cause,
     });
@@ -87,45 +87,43 @@ export async function validateReceivableImportFields(
     if (!["file", "expectedDate", "receivedDate"].includes(name)) {
       throw createError({
         statusCode: 400,
-        statusMessage: "Bad Request",
+        statusText: "Bad Request",
         message: `Unexpected multipart field: ${name}.`,
       });
     }
   }
 
-  const fileEntries = formData.getAll("file");
-  const file = fileEntries[0];
+  const fileEntry = formData.get("file");
   if (
-    fileEntries.length !== 1 ||
-    file === undefined ||
-    typeof file === "string"
+    !fileEntry ||
+    typeof fileEntry === "string"
   ) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Bad Request",
+      statusText: "Bad Request",
       message: "Exactly one file field named 'file' is required.",
     });
   }
 
-  if (!file.name.trim()) {
+  if (!fileEntry.name.trim()) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Bad Request",
+      statusText: "Bad Request",
       message: "The uploaded invoice must have a filename.",
     });
   }
-  if (file.size === 0) {
+  if (fileEntry.size === 0) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Bad Request",
+      statusText: "Bad Request",
       message: "The uploaded invoice file is empty.",
     });
   }
-  if (file.size > maxFileUpload) {
+  if (fileEntry.size > maxFileUpload) {
     throw createError({
       statusCode: 413,
-      statusMessage: "Payload Too Large",
-      message: `The invoice file is ${file.size} bytes; the configured maximum is ${maxFileUpload} bytes.`,
+      statusText: "Payload Too Large",
+      message: `The invoice file is ${fileEntry.size} bytes; the configured maximum is ${maxFileUpload} bytes.`,
     });
   }
 
@@ -146,7 +144,7 @@ export async function validateReceivableImportFields(
   let xml: string;
   try {
     xml = new TextDecoder("utf-8", { fatal: true }).decode(
-      Buffer.from(await file.arrayBuffer()),
+      Buffer.from(await fileEntry.arrayBuffer()),
     );
   } catch (cause) {
     if (!(cause instanceof TypeError)) {
@@ -155,6 +153,7 @@ export async function validateReceivableImportFields(
 
     throw createError({
       statusCode: 400,
+      statusText: "Bad Request",
       statusMessage: "Invalid Invoice XML",
       message: "The invoice file must contain valid UTF-8 encoded XML.",
       cause,
@@ -166,38 +165,38 @@ export async function validateReceivableImportFields(
 
 function getSingleTextField(
   formData: FormData,
-  name: string,
+  fieldName: string,
   required: true,
 ): string;
 function getSingleTextField(
   formData: FormData,
-  name: string,
+  fieldName: string,
   required: false,
 ): string | null;
 function getSingleTextField(
   formData: FormData,
-  name: string,
+  fieldName: string,
   required: boolean,
 ): string | null {
-  const entries = formData.getAll(name);
-  if (!required && entries.length === 0) {
+  const entry = formData.get(fieldName);
+  if (!required && !entry) {
     return null;
   }
+
   if (
-    entries.length !== 1 ||
-    typeof entries[0] !== "string" ||
-    (required && entries[0].trim() === "")
+    typeof entry !== "string" ||
+    (required && entry.trim() === "")
   ) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Bad Request",
+      statusText: "Bad Request",
       message: required
         ? `Exactly one non-empty '${name}' field is required.`
         : `The '${name}' field must be provided at most once as text.`,
     });
   }
 
-  return entries[0];
+  return entry;
 }
 
 function parseDateField(value: string, field: string): Date {
@@ -245,7 +244,7 @@ function isValidCalendarDate(value: string): boolean {
 function invalidDateError(field: string) {
   return createError({
     statusCode: 400,
-    statusMessage: "Bad Request",
+    statusText: "Bad Request",
     message: `'${field}' must be a valid date (YYYY-MM-DD) or ISO 8601 date-time with a timezone.`,
   });
 }

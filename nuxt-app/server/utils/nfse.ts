@@ -122,7 +122,6 @@ export function extractNfseData(xml: string) {
     attachment: {
       externalId: invoiceExternalId,
       issuedAt: parseDateTime(invoice.dps.info.issuedAt, "dhEmi"),
-      issAmount,
       taxes: {
         iss: {
           rate: issRate,
@@ -214,14 +213,6 @@ function parseDateTime(value: string, field: string): Date {
   }
 
   return date;
-}
-
-function parseDateOnly(value: string, field: string): Date {
-  if (!isValidCalendarDate(value)) {
-    throw new NfseExtractionError(`${field} is not a valid date.`);
-  }
-
-  return new Date(`${value}T00:00:00.000Z`);
 }
 
 function isValidCalendarDate(value: string): boolean {

@@ -16,7 +16,7 @@ export function checkStorageSettings(
   if (missingSettings.length > 0) {
     throw createError({
       statusCode: 503,
-      statusMessage: "Service Unavailable",
+      statusText: "Service Unavailable",
       message: `Invoice storage is missing required settings: ${missingSettings.join(", ")}.`,
     });
   }
@@ -27,7 +27,7 @@ export function checkStorageSettings(
   } catch (cause) {
     throw createError({
       statusCode: 503,
-      statusMessage: "Service Unavailable",
+      statusText: "Service Unavailable",
       message: "S3_ENDPOINT must be a valid HTTP or HTTPS URL.",
       cause,
     });
@@ -36,7 +36,7 @@ export function checkStorageSettings(
   if (endpoint.protocol !== "http:" && endpoint.protocol !== "https:") {
     throw createError({
       statusCode: 503,
-      statusMessage: "Service Unavailable",
+      statusText: "Service Unavailable",
       message: "S3_ENDPOINT must use HTTP or HTTPS.",
     });
   }

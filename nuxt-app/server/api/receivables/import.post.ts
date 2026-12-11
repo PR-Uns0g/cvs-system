@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   if (!contentTypeHeader || contentType !== "multipart/form-data") {
     throw createError({
       statusCode: 415,
-      statusMessage: "Unsupported Media Type",
+      statusText: "Unsupported Media Type",
       message: `Expected Content-Type 'multipart/form-data'; received '${contentType ?? "none"}'.`,
     });
   }
@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
   ) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Bad Request",
+      statusText: "Bad Request",
       message: "The multipart Content-Type must include a boundary.",
     });
   }
@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
   // TODO: Upload the encrypted document and persist the receivable after validation.
   throw createError({
     statusCode: 501,
-    statusMessage: "Not Implemented",
+    statusText: "Not Implemented",
     message:
       "Receivable persistence and document upload are not implemented yet.",
   });

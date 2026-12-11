@@ -24,7 +24,7 @@ export function checkReceivableImportConfiguration(event: H3Event) {
 
     throw createError({
       statusCode: 503,
-      statusMessage: "Service Unavailable",
+      statusText: "Service Unavailable",
       message: `Invoice encryption is not configured correctly: ${error.message}`,
       cause: error,
     });
@@ -34,7 +34,7 @@ export function checkReceivableImportConfiguration(event: H3Event) {
   if (!Number.isSafeInteger(maxFileUpload) || maxFileUpload <= 0) {
     throw createError({
       statusCode: 503,
-      statusMessage: "Service Unavailable",
+      statusText: "Service Unavailable",
       message: "MAX_FILE_UPLOAD must be configured as a positive integer.",
     });
   }
@@ -59,7 +59,8 @@ export function prepareReceivableImport(
 
     throw createError({
       statusCode: 400,
-      statusMessage: "Invalid Invoice XML",
+      statusText: "Bad Request",
+      statusMessage: "Invalid invoice XML",
       message: error.message,
       cause: error,
     });
@@ -79,7 +80,7 @@ export function prepareReceivableImport(
     console.error("Invoice XML encryption failed.", reason);
     throw createError({
       statusCode: 500,
-      statusMessage: "Internal Server Error",
+      statusText: "Internal Server Error",
       message: `Invoice XML encryption failed: ${reason}`,
       cause: error,
     });
