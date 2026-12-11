@@ -1,8 +1,20 @@
+<script setup lang="ts">
+const route = useRoute();
+
+const title = computed(() =>
+  typeof route.meta.pageTitle === "string" ? route.meta.pageTitle : "Visão geral",
+);
+const description = computed(() =>
+  typeof route.meta.pageDescription === "string" ? route.meta.pageDescription : "",
+);
+</script>
+
 <template>
   <div class="app-shell">
     <AppSidebar />
 
     <main class="app-shell__main">
+      <AppHeader :title="title" :description="description" />
       <slot />
     </main>
   </div>

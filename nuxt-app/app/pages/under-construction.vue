@@ -1,6 +1,8 @@
 <script setup lang="ts">
 definePageMeta({
   layout: "default",
+  pageTitle: "Visão geral",
+  pageDescription: "Acompanhe o que vai entrar, o que precisa sair e o que fica disponível.",
 });
 
 useHead({
